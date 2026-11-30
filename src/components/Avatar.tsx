@@ -64,7 +64,8 @@ export function Avatar({ name, color, url, emoji, pixel, frame, size = "md", cro
   const style = normalizeStyle(pixel);
   const fr = safeFrame(frame);
   const framed = fr !== "none";
-  const letter = !style && !url && !emoji;
+  // Neon Arcade: elke avatar krijgt een gloeiende rand in zijn eigen kleur (ook met frame)
+  const neonStyle = { ["--av" as string]: `var(--color-${c})` } as React.CSSProperties;
 
   // Inhoud (zonder rand als er een frame omheen komt)
   const inner = style ? (
@@ -85,7 +86,7 @@ export function Avatar({ name, color, url, emoji, pixel, frame, size = "md", cro
   return (
     <span className={`avatar-wrap relative inline-flex shrink-0 ${crown ? "has-crown" : ""}`}>
       {framed ? (
-        <span className={`${s.box} relative block`}>
+        <span className={`${s.box} av-neon-ring relative block rounded-[3px]`} style={neonStyle}>
           <span className="absolute overflow-hidden" style={{ inset: "12.5%" }}>
             {inner}
           </span>
@@ -93,8 +94,8 @@ export function Avatar({ name, color, url, emoji, pixel, frame, size = "md", cro
         </span>
       ) : (
         <span
-          className={`${s.box} ${s.round} block overflow-hidden border-2 border-line ${letter ? "av-neon" : ""}`}
-          style={letter ? ({ ["--av" as string]: `var(--color-${c})` } as React.CSSProperties) : undefined}
+          className={`${s.box} ${s.round} av-neon block overflow-hidden border-2 border-line`}
+          style={neonStyle}
         >
           {inner}
         </span>

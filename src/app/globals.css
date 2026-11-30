@@ -1734,3 +1734,5 @@ body::after {
   color: #1a1206;
   box-shadow: 0 8px 26px -8px rgb(255 122 26 / 0.8);
 }
+/* Avatars met een frame: zelfde neon-gloed, als ring om het frame heen */
+.av-neon-ring { box-shadow: 0 0 0 2px var(--av), 0 0 14px -2px var(--av); }
