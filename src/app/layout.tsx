@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/outfit";
 import "@fontsource/press-start-2p/400.css";
 import "./globals.css";
 import { getMe } from "@/lib/supabase/server";

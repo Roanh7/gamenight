@@ -227,10 +227,28 @@ export function HubView({ d, news, overlays }: { d: HubData; news: ReactNode; ov
     nextNight, confirmedProfiles, myStatus, isFixed, voters, gameNames, isHost, myPart, myVote, next, earnedCount,
     achTotal, rival, rivalProfile, banner, cup,
   } = d;
-  const headLink = "shrink-0 text-[11px] font-black text-ink hover:underline";
+  const headLink = "shrink-0 text-[12px] font-bold hover:underline";
+  // Begroeting bovenaan (Neon Arcade)
+  const daysLeft = nextNight && nextNight.status === "planned" ? Math.max(0, Math.ceil((Date.parse(nextNight.starts_at) - nowMs()) / 86_400_000)) : null;
+  const subline =
+    nextNight?.status === "live"
+      ? `${nextNight.title} is nu bezig 🔴`
+      : daysLeft === null
+        ? "Nog geen avond gepland. Tijd voor een nieuwe! 🎮"
+        : daysLeft === 0
+          ? `Vanavond: ${nextNight!.title} 🎮`
+          : daysLeft === 1
+            ? `Morgen: ${nextNight!.title} 🎮`
+            : `Nog ${daysLeft} dagen tot ${nextNight!.title} 🎮`;
   return (
     <div className="space-y-3">
       {overlays}
+      <div className="px-0.5 pb-1 pt-1">
+        <p className="hello">
+          Hey {name}, <span className="neon-text">klaar om te winnen?</span>
+        </p>
+        <p className="mt-1.5 text-sm font-medium text-muted">{subline}</p>
+      </div>
       <StartChecklist
         userId={userId}
         hasAvatar={!!(me?.avatar_emoji || me?.avatar_pixel)}
@@ -252,6 +270,7 @@ export function HubView({ d, news, overlays }: { d: HubData; news: ReactNode; ov
         title={nextNight?.status === "live" ? "NU BEZIG" : "NEXT GAME NIGHT"}
         icon={<PixelIcon name="calendar" size={12} />}
         tone="var(--color-blue-soft)"
+        className="neon-frame"
         action={
           <Link href="/agenda" className={headLink}>
             Agenda ▶
