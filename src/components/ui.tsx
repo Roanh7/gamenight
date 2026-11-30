@@ -19,13 +19,13 @@ export function PageHeader({
         {back && (
           <Link
             href={back}
-            className="mb-2 inline-flex items-center gap-1 text-sm font-bold text-muted hover:text-ink"
+            className="mb-2 inline-flex items-center gap-1 rounded-full bg-paper py-1 pl-1.5 pr-3 text-sm font-bold text-muted shadow-[var(--shadow-btn)] hover:text-ink"
           >
             <ChevronLeft size={16} strokeWidth={3} /> Terug
           </Link>
         )}
         {kicker && <p className="pixel mb-1 text-[10px] uppercase text-red">{kicker}</p>}
-        {title && <h1 className="truncate text-2xl font-black leading-tight">{title}</h1>}
+        {title && <h1 className="truncate text-[28px] font-extrabold leading-tight tracking-tight">{title}</h1>}
       </div>
       {action}
     </header>
@@ -64,9 +64,9 @@ export function Panel({
   return (
     <section id={id} className={`hub-panel ${className}`} style={{ ["--panel" as string]: tone }} aria-label={label ?? title}>
       <div className="hub-panel-head">
-        <h2 className="pixel flex min-w-0 items-center gap-1.5 truncate text-[10px]">
-          {icon}
-          {title}
+        <h2 className="panel-title">
+          {icon && <span className="panel-ico" aria-hidden>{icon}</span>}
+          <span className="panel-title-text">{title}</span>
         </h2>
         {action}
       </div>
@@ -101,7 +101,7 @@ export function ErrorNote({ message }: { message?: string | null }) {
   return (
     <p
       role="alert"
-      className="animate-pop rounded-xl border-2 border-line bg-red-soft px-3 py-2 text-sm font-bold"
+      className="animate-pop rounded-2xl bg-red-soft px-3.5 py-2.5 text-sm font-bold"
     >
       {message}
     </p>
@@ -130,7 +130,7 @@ export function RankBadge({ rank }: { rank: number }) {
           : "bg-paper";
   return (
     <span
-      className={`pixel inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-line text-[11px] ${cls}`}
+      className={`pixel inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[11px] ${cls} ${rank > 3 ? "border border-line" : ""}`}
     >
       {rank}
     </span>

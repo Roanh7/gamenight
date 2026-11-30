@@ -92,7 +92,10 @@ export default async function UitlegPage() {
 
       <section className="hub-panel mb-5" style={{ ["--panel" as string]: "var(--color-yellow-soft)" }} aria-label="Quick start">
         <div className="hub-panel-head">
-          <h2 className="pixel text-[10px]">🎮 QUICK START</h2>
+          <h2 className="panel-title">
+            <span className="panel-ico" aria-hidden>🎮</span>
+            <span className="panel-title-text">Quick start</span>
+          </h2>
           <span className="pixel text-[10px] text-muted">5 STAPPEN</span>
         </div>
         <ol className="divide-y-2 divide-soft">

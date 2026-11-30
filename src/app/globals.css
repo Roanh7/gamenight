@@ -5,8 +5,9 @@
   --color-paper: #fffdf8;
   --color-ink: #1e1b2b;
   --color-muted: #6e6879;
-  --color-line: #1e1b2b;
-  --color-soft: #ebe4d6;
+  --color-line: #e6dfd1; /* Clean Console: dunne, zachte lijnen */
+  --color-outline: #1e1b2b; /* donkere pixelrand: alleen voor retro-onderdelen (Player Card, avatars, pixelkaders) */
+  --color-soft: #efe9dd;
   --color-night: #1e1b2b; /* altijd donker: tekst op geel, donkere vlakken */
   --color-field: #ffffff;
 
@@ -27,7 +28,7 @@
   --color-teal: #12a3a0;
   --color-teal-soft: #d6f5f3;
 
-  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-pixel: "Press Start 2P", ui-monospace, monospace;
 }
 
@@ -45,9 +46,9 @@ body {
 @layer components {
   .card {
     background: var(--color-paper);
-    border: 2px solid var(--color-line);
-    border-radius: 16px;
-    box-shadow: 0 4px 0 var(--color-line);
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+    box-shadow: var(--shadow-1);
   }
 
   .pixel {
@@ -61,18 +62,19 @@ body {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 46px;
-    padding: 0.6rem 1.1rem;
-    border: 2px solid var(--color-line);
-    border-radius: 12px;
+    min-height: 48px;
+    padding: 0.65rem 1.2rem;
+    border: 1px solid transparent;
+    border-radius: 14px;
     font-weight: 800;
-    box-shadow: 0 4px 0 var(--color-line);
-    transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms;
+    letter-spacing: -0.005em;
+    box-shadow: var(--shadow-btn);
+    transition: transform 90ms ease, box-shadow 120ms ease, background-color 120ms, filter 120ms;
     user-select: none;
   }
   .btn:active:not(:disabled) {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 var(--color-line);
+    transform: scale(0.97);
+    box-shadow: none;
   }
   .btn:disabled {
     opacity: 0.55;
@@ -88,6 +90,7 @@ body {
   .btn-secondary {
     background: var(--color-paper);
     color: var(--color-ink);
+    border-color: var(--color-line);
   }
   .btn-secondary:hover:not(:disabled) {
     background: var(--color-soft);
@@ -105,15 +108,13 @@ body {
     color: var(--color-night);
   }
   .btn-sm {
-    min-height: 36px;
-    padding: 0.35rem 0.75rem;
+    min-height: 38px;
+    padding: 0.4rem 0.85rem;
     font-size: 0.875rem;
-    border-radius: 10px;
-    box-shadow: 0 3px 0 var(--color-line);
+    border-radius: 12px;
   }
   .btn-sm:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 var(--color-line);
+    transform: scale(0.96);
   }
 
   .input {
@@ -122,13 +123,15 @@ body {
     padding: 0.6rem 0.85rem;
     background: var(--color-field);
     color: var(--color-ink);
-    border: 2px solid var(--color-line);
-    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--color-line) 70%, var(--color-muted) 30%);
+    border-radius: 14px;
     font-size: 16px; /* voorkomt inzoomen op iPhone */
     outline: none;
+    transition: border-color 120ms, box-shadow 120ms;
   }
   .input:focus {
-    box-shadow: 0 0 0 3px var(--color-yellow);
+    border-color: var(--color-blue);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-blue) 18%, transparent);
   }
   textarea.input {
     min-height: 96px;
@@ -146,8 +149,8 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    padding: 0.15rem 0.55rem;
-    border: 2px solid var(--color-line);
+    padding: 0.2rem 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 8%, transparent);
     border-radius: 999px;
     font-size: 0.75rem;
     font-weight: 800;
@@ -275,7 +278,8 @@ body {
   --color-soft: #34304a;
   --color-ink: #f3eee3;
   --color-muted: #aaa3b9;
-  --color-line: #050409;
+  --color-line: #34304a;
+  --color-outline: #050409;
   --color-field: #2c2939;
   --color-red-soft: #4a1a26;
   --color-blue-soft: #1d2a55;
@@ -308,7 +312,8 @@ body {
     --color-soft: #34304a;
     --color-ink: #f3eee3;
     --color-muted: #aaa3b9;
-    --color-line: #050409;
+    --color-line: #34304a;
+    --color-outline: #050409;
     --color-field: #2c2939;
     --color-red-soft: #4a1a26;
     --color-blue-soft: #1d2a55;
@@ -693,10 +698,10 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
 .spec-gold { color: var(--spec-gold); }
 .spec-card {
   position: relative; display: block; height: 100%; padding: 10px; overflow: hidden;
-  border: 2px solid var(--color-line); border-radius: 12px; background: var(--color-paper);
-  box-shadow: 0 4px 0 var(--color-line); transition: transform 80ms ease, box-shadow 80ms ease;
+  border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-paper);
+  box-shadow: var(--shadow-1); transition: transform 80ms ease, box-shadow 80ms ease;
 }
-.spec-card:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--color-line); }
+.spec-card:active { transform: translateY(3px); box-shadow: var(--shadow-1); }
 .spec-card.has-master { box-shadow: 0 4px 0 var(--color-line), inset 0 0 0 2px #ffc527; }
 .spec-card.has-master::after {
   content: "✦"; position: absolute; right: 7px; top: 5px; font-size: 10px; color: #ffc527;
@@ -704,7 +709,7 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
 }
 .spec-badge {
   display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;
-  padding: 2px 5px; border: 2px solid var(--color-line); border-radius: 4px; font-size: 10px; line-height: 1.3;
+  padding: 2px 5px; border: 1px solid var(--color-line); border-radius: 4px; font-size: 10px; line-height: 1.3;
   background: #ffc527; color: #16141f; box-shadow: inset 0 -2px 0 #d18a0c;
 }
 .spec-dot { display: inline-block; width: 7px; height: 7px; border: 1.5px solid var(--color-line); background: var(--color-soft); }
@@ -716,11 +721,11 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
 .att-card { position: relative; margin-top: 14px; padding: 18px 10px 10px; border: 3px solid var(--color-line); border-radius: 10px;
   background: #2f5de0; color: #fff; box-shadow: 0 4px 0 var(--color-line), inset 0 3px 0 rgba(255, 255, 255, 0.18), inset 0 -3px 0 rgba(0, 0, 0, 0.2); }
 .att-sign { position: absolute; left: 50%; top: 0; transform: translate(-50%, -55%); white-space: nowrap; padding: 5px 10px; font-size: 10px;
-  background: #ffd23f; color: #16141f; border: 3px solid var(--color-line); border-radius: 4px; box-shadow: 0 3px 0 var(--color-line); }
+  background: #ffd23f; color: #16141f; border: 3px solid var(--color-line); border-radius: 4px; box-shadow: var(--shadow-1); }
 .att-tile { display: flex; min-width: 0; flex-direction: column; align-items: center; padding: 7px 2px 6px; border-radius: 6px;
   border: 2px solid #16141f; background: rgba(0, 0, 0, 0.22); text-align: center; }
 .att-line { display: inline-block; max-width: 100%; line-height: 1.5;
-  margin-top: 6px; padding: 2px 6px; border: 2px solid var(--color-line); border-radius: 6px; font-size: 11px; font-weight: 700; }
+  margin-top: 6px; padding: 2px 6px; border: 1px solid var(--color-line); border-radius: 6px; font-size: 11px; font-weight: 700; }
 .att-line b { font-family: var(--font-pixel); font-size: 10px; font-weight: 400; }
 
 /* ---------- Avatar-frames: lichte animaties (uit bij prefers-reduced-motion) ---------- */
@@ -767,7 +772,7 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
   height: 64px;
   gap: 2px;
   padding: 5px;
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-paper) 86%, transparent);
   -webkit-backdrop-filter: saturate(160%) blur(16px);
@@ -821,11 +826,11 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   padding: 3px 14px;
   color: #fff;
-  box-shadow: 0 3px 0 var(--color-line);
+  box-shadow: var(--shadow-1);
 }
 @keyframes dock-hop {
   0% { transform: translateY(0); }
@@ -844,7 +849,7 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
 /* ---------- Header + Player Menu ---------- */
 .arcade-header {
   background: color-mix(in srgb, var(--color-cream) 90%, transparent);
-  border-bottom: 2px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
   box-shadow: 0 3px 0 color-mix(in srgb, var(--color-line) 12%, transparent);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
@@ -855,13 +860,13 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
   width: 34px;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 9px;
   background: var(--color-paper);
-  box-shadow: 0 3px 0 var(--color-line);
+  box-shadow: var(--shadow-1);
   transition: transform 70ms ease, box-shadow 70ms ease;
 }
-.header-key:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--color-line); }
+.header-key:active { transform: translateY(2px); box-shadow: var(--shadow-1); }
 .player-menu-btn {
   display: inline-flex;
   min-height: 40px;
@@ -887,7 +892,7 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
   z-index: 50;
   width: min(250px, calc(100vw - 24px));
   overflow: hidden;
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 12px;
   background: var(--color-paper);
   /* pixelrand: dubbele rand met harde schaduw */
@@ -912,7 +917,7 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 7px;
   background: var(--color-cream);
   font-size: 14px;
@@ -934,9 +939,9 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
 .hub-panel {
   overflow: hidden;
   background: var(--color-paper);
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
-  box-shadow: 0 4px 0 var(--color-line);
+  box-shadow: var(--shadow-1);
 }
 .hub-panel-head {
   display: flex;
@@ -944,13 +949,13 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-bottom: 2px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
   background: var(--panel, var(--color-soft));
   padding: 4px 12px;
 }
 .hub-panel-foot {
   display: block;
-  border-top: 2px solid var(--color-line);
+  border-top: 1px solid var(--color-line);
   background: var(--color-cream);
   padding: 8px 12px;
   text-align: center;
@@ -968,7 +973,7 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: var(--color-cream);
 }
@@ -1020,15 +1025,15 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
   align-items: center;
   justify-content: center;
   gap: 4px;
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 12px;
   background: var(--color-paper);
-  box-shadow: 0 4px 0 var(--color-line);
+  box-shadow: var(--shadow-1);
   padding: 8px 2px;
   text-align: center;
   transition: transform 70ms ease, box-shadow 70ms ease;
 }
-.hub-key:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--color-line); }
+.hub-key:active { transform: translateY(3px); box-shadow: var(--shadow-1); }
 
 /* ---------- News Hub ---------- */
 .news-filters { scrollbar-width: none; }
@@ -1039,21 +1044,21 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
   flex-shrink: 0;
   align-items: center;
   gap: 6px;
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: var(--color-paper);
-  box-shadow: 0 3px 0 var(--color-line);
+  box-shadow: var(--shadow-1);
   padding: 4px 12px;
   font-size: 13px;
   font-weight: 900;
   transition: transform 70ms ease, box-shadow 70ms ease;
 }
-.news-filter:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--color-line); }
+.news-filter:active { transform: translateY(2px); box-shadow: var(--shadow-1); }
 .news-filter.is-on {
   background: var(--color-yellow);
   color: var(--color-night);
   transform: translateY(1px);
-  box-shadow: 0 2px 0 var(--color-line);
+  box-shadow: var(--shadow-1);
 }
 
 /* ---------- Customize Player ---------- */
@@ -1075,10 +1080,10 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
   background: var(--color-paper);
-  box-shadow: 0 2px 0 var(--color-line);
+  box-shadow: var(--shadow-1);
   font-size: 10px;
   color: var(--color-red);
 }
@@ -1109,10 +1114,10 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
   align-items: center;
   justify-content: center;
   gap: 2px;
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: var(--color-cream);
-  box-shadow: 0 2px 0 var(--color-line);
+  box-shadow: var(--shadow-1);
 }
 @media (prefers-reduced-motion: reduce) { .help-chevron { transition: none; } }
 
@@ -1149,10 +1154,10 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: var(--color-cream);
-  box-shadow: 0 2px 0 var(--color-line);
+  box-shadow: var(--shadow-1);
 }
 .start-box.is-done { background: var(--color-green); color: #fff; --pi-accent: #fff; }
 .start-done p { opacity: 0.6; }
@@ -1180,7 +1185,7 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
   flex-shrink: 0;
   align-items: center;
   gap: 4px;
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: linear-gradient(180deg, #fff3b0 0%, var(--cup-1) 55%, var(--cup-2) 100%);
   color: #3b2400;
@@ -1192,23 +1197,23 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
 }
 .cup-card {
   overflow: hidden;
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   background: var(--color-paper);
-  box-shadow: 0 4px 0 var(--color-line);
+  box-shadow: var(--shadow-1);
 }
 .cup-card-head {
   display: flex;
   min-height: 32px;
   align-items: center;
-  border-bottom: 2px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
   background: linear-gradient(180deg, #fff3b0 0%, var(--cup-1) 60%, var(--cup-2) 100%);
   color: #3b2400;
   padding: 4px 12px;
 }
 .cup-card-foot {
   display: block;
-  border-top: 2px solid var(--color-line);
+  border-top: 1px solid var(--color-line);
   background: var(--cup-soft);
   padding: 8px 12px;
   text-align: center;
@@ -1226,7 +1231,7 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
   width: 26px;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
   background: var(--color-paper);
 }
@@ -1242,15 +1247,184 @@ body:has(.action-bar-top) main { padding-bottom: calc(var(--nav-h, 100px) + 160p
 }
 @keyframes cup-shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
 @media (prefers-reduced-motion: reduce) { .cup-shine::after { animation: none; display: none; } }
-.cup-choice-on { background: linear-gradient(180deg, #fff3b0 0%, var(--cup-1) 60%, var(--cup-2) 100%); color: #3b2400; box-shadow: 0 3px 0 var(--color-line); }
+.cup-choice-on { background: linear-gradient(180deg, #fff3b0 0%, var(--cup-1) 60%, var(--cup-2) 100%); color: #3b2400; box-shadow: var(--shadow-1); }
 /* 🏆 Smash Cup-uitreiking: zwevende gouden beker */
 .cup-float { animation: cup-float 2.6s ease-in-out infinite; filter: drop-shadow(0 0 18px rgb(255 197 39 / 0.45)); }
 @keyframes cup-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .cup-float { animation: none; } }
 /* Ranking → Per game: specialistregel onderaan een gamekaart */
-.spec-line { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 2px solid var(--color-line); background: var(--color-cream); }
+.spec-line { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--color-line); background: var(--color-cream); }
 .spec-line:hover { background: var(--color-yellow-soft); }
 /* Ranking: hoofdtabbladen */
-.view-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px; border: 2px solid var(--color-line); border-radius: 14px; background: var(--color-paper); box-shadow: 0 3px 0 var(--color-line); }
+.view-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-paper); box-shadow: var(--shadow-1); }
 .view-tab { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 6px 4px; border-radius: 10px; font-weight: 900; font-size: 13px; text-align: center; }
-.view-tab[aria-current="page"] { background: var(--color-yellow); border: 2px solid var(--color-line); color: #16141f; }
+.view-tab[aria-current="page"] { background: var(--color-yellow); border: 1px solid var(--color-line); color: #16141f; }
+
+/* =====================================================================
+   🎮 CLEAN CONSOLE (nieuw design, nov 2026)
+   Licht en strak zoals een spelcomputer-menu: witte kaarten, zachte schaduwen, dunne lijnen,
+   één kleur per onderdeel. Retro blijft in pixel-iconen, pixel-cijfers, de Player Card,
+   avatars, banners, het "Choose your player"-scherm, de trofeekast en de achtergrond.
+   ===================================================================== */
+:root {
+  --shadow-1: 0 1px 2px rgb(30 27 43 / 0.05), 0 8px 24px -8px rgb(30 27 43 / 0.12);
+  --shadow-2: 0 2px 6px rgb(30 27 43 / 0.06), 0 16px 36px -10px rgb(30 27 43 / 0.28);
+  --shadow-btn: 0 1px 2px rgb(30 27 43 / 0.1), 0 6px 14px -6px rgb(30 27 43 / 0.28);
+}
+:root[data-theme="dark"] {
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 26px -8px rgb(0 0 0 / 0.55);
+  --shadow-2: 0 2px 6px rgb(0 0 0 / 0.4), 0 18px 40px -10px rgb(0 0 0 / 0.7);
+  --shadow-btn: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 14px -6px rgb(0 0 0 / 0.6);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 26px -8px rgb(0 0 0 / 0.55);
+    --shadow-2: 0 2px 6px rgb(0 0 0 / 0.4), 0 18px 40px -10px rgb(0 0 0 / 0.7);
+    --shadow-btn: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 14px -6px rgb(0 0 0 / 0.6);
+  }
+}
+body { letter-spacing: 0; }
+h1, h2, h3 { letter-spacing: -0.015em; }
+
+/* Losse Tailwind-randen en harde schaduwen in de pagina's: dun en zacht */
+.border-2.border-line { border-width: 1px; }
+.shadow-\[0_2px_0_var\(--color-line\)\],
+.shadow-\[0_3px_0_var\(--color-line\)\],
+.shadow-\[0_4px_0_var\(--color-line\)\] { box-shadow: var(--shadow-btn); }
+
+/* Retro-onderdelen houden hun donkere pixelrand, precies zoals ze waren */
+.player-card, .avatar-wrap, .select-screen, .cabinet, .hall, .podium-root, .boot, .unlock-overlay, .fuse, .pixel-frame, .pixel-frame-me {
+  --color-line: var(--color-outline);
+}
+.player-card .border-2.border-line, .avatar-wrap .border-2.border-line, .select-screen.border-2.border-line,
+.select-screen .border-2.border-line, .cabinet .border-2.border-line, .hall .border-2.border-line { border-width: 2px; }
+.select-screen.shadow-\[0_4px_0_var\(--color-line\)\], .player-card .shadow-\[0_3px_0_var\(--color-line\)\] { box-shadow: 0 4px 0 var(--color-outline); }
+.card.player-card { border: 2px solid var(--color-outline); border-radius: 16px; box-shadow: 0 4px 0 var(--color-outline); }
+
+/* ---------- Kop en Player Menu ---------- */
+.arcade-header {
+  background: color-mix(in srgb, var(--color-cream) 78%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
+  box-shadow: none;
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
+}
+.header-key { height: 36px; width: 36px; border: 1px solid var(--color-line); border-radius: 999px; box-shadow: var(--shadow-btn); }
+.header-key:active { transform: scale(0.94); box-shadow: none; }
+.player-menu-btn { border: 1px solid transparent; border-radius: 999px; padding: 2px 8px 2px 2px; }
+.player-menu-btn:hover, .player-menu-btn.is-open { border-color: var(--color-line); background: var(--color-paper); box-shadow: var(--shadow-btn); }
+.player-menu-btn:focus-visible, .player-menu-item:focus-visible, .header-key:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-blue) 45%, transparent); }
+.player-menu {
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-2);
+  animation: menu-pop 160ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.player-menu-item { border-radius: 12px; font-weight: 700; }
+.player-menu-icon { border: 0; border-radius: 10px; background: var(--color-soft); }
+.player-menu-item:hover, .player-menu-item:focus-visible { background: var(--color-soft); }
+.player-menu-item:active { background: color-mix(in srgb, var(--color-soft) 70%, var(--color-ink) 8%); color: inherit; }
+
+/* ---------- Menu onderaan: witte zwevende balk, actieve knop in de kleur van dat onderdeel ---------- */
+.dock { border: 1px solid var(--color-line); background: color-mix(in srgb, var(--color-paper) 88%, transparent); box-shadow: var(--shadow-2); }
+.dock-key { border: 0; }
+.dock-label { font-weight: 800; font-size: 10.5px; letter-spacing: 0; }
+.dock-key.is-on {
+  border: 0;
+  background: color-mix(in srgb, var(--tab, var(--color-red)) 14%, var(--color-paper));
+  color: var(--tab, var(--color-red));
+  box-shadow: none;
+  --pi-accent: var(--tab, var(--color-red));
+}
+.dock-key.is-accent { border: 0; background: var(--color-red); color: #fff; box-shadow: var(--shadow-btn); }
+.dock-key:focus-visible { outline: 3px solid color-mix(in srgb, var(--tab, var(--color-blue)) 45%, transparent); }
+.dock-strip { border: 0; box-shadow: var(--shadow-btn); }
+
+/* ---------- Panelen: witte kaart, rustige kop met gekleurd icoontje ---------- */
+.hub-panel { border-radius: 20px; }
+.hub-panel-head {
+  min-height: 46px;
+  border-bottom: 0;
+  background: transparent;
+  padding: 12px 14px 4px;
+}
+.panel-title { display: flex; min-width: 0; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+.panel-title-text { display: inline-block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: lowercase; }
+.panel-title-text::first-letter { text-transform: uppercase; }
+.panel-ico {
+  display: inline-flex; height: 30px; width: 30px; flex-shrink: 0; align-items: center; justify-content: center;
+  border-radius: 10px; background: var(--panel, var(--color-soft)); color: var(--color-ink); font-size: 14px;
+}
+.hub-panel-head > a, .hub-panel-head > span { font-size: 12px; }
+.hub-panel-foot {
+  border-top: 1px solid var(--color-line);
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--color-ink);
+}
+.hub-panel-foot:hover { background: var(--color-soft); }
+.hub-panel-foot:active { background: var(--color-soft); color: inherit; }
+.hub-icon-tile { border: 0; border-radius: 12px; background: var(--color-soft); }
+.panel-rows > li + li { border-top: 1px solid var(--color-line); }
+.panel-rows > li > a:hover { background: color-mix(in srgb, var(--color-soft) 60%, transparent); }
+.panel-rows > li > a:active { background: var(--color-soft); color: inherit; }
+.section-title > h2 { font-family: var(--font-sans); font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: var(--color-muted); }
+.section-title > h2::before { height: 6px; width: 6px; box-shadow: none; border-radius: 1px; }
+.section-title > h2::after { display: none; }
+
+/* ---------- Home: cijfertegels ---------- */
+.hud-tile { border-radius: 18px; padding: 12px 2px 10px; gap: 6px; }
+.hud-tile::before { inset: 10px auto auto 50%; height: 0; width: 0; }
+.hud-icon {
+  display: inline-flex; height: 28px; width: 28px; align-items: center; justify-content: center;
+  border-radius: 9px; background: color-mix(in srgb, var(--hud) 14%, var(--color-paper)); --pi-accent: var(--hud);
+}
+.hub-key { border-radius: 18px; }
+.hub-key:active { transform: scale(0.97); box-shadow: none; }
+
+/* ---------- Filters en tabbladen: zoals een console-menu (segmenten) ---------- */
+.news-filter { border-radius: 999px; box-shadow: none; font-weight: 800; }
+.news-filter:active { transform: scale(0.96); box-shadow: none; }
+.news-filter.is-on { background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); transform: none; box-shadow: var(--shadow-btn); }
+.view-tabs { border: 0; border-radius: 16px; background: color-mix(in srgb, var(--color-soft) 85%, transparent); box-shadow: none; }
+.view-tab { border-radius: 12px; font-weight: 800; color: var(--color-muted); transition: background-color 140ms, color 140ms; }
+.view-tab[aria-current="page"] { border: 0; background: var(--color-paper); color: var(--color-ink); box-shadow: var(--shadow-btn); }
+
+/* ---------- Overige bouwstenen ---------- */
+.customize-row + .customize-row { border-top: 1px solid var(--color-line); }
+.customize-row:hover { background: color-mix(in srgb, var(--color-soft) 60%, transparent); }
+.customize-row:active { background: var(--color-soft); color: inherit; }
+.customize-go { border: 0; border-radius: 999px; background: var(--color-soft); box-shadow: none; }
+.help-chapter[open] > .help-summary { background: color-mix(in srgb, var(--color-soft) 70%, transparent); border-radius: 20px 20px 0 0; }
+.help-summary:focus-visible { outline-color: color-mix(in srgb, var(--color-blue) 45%, transparent); border-radius: 20px; }
+.quick-step { border: 0; border-radius: 12px; background: var(--color-soft); box-shadow: none; }
+.start-box { border: 0; border-radius: 12px; background: var(--color-soft); box-shadow: none; }
+.start-box.is-done { background: var(--color-green); }
+.spec-card { border-radius: 18px; }
+.spec-card:active { transform: scale(0.98); box-shadow: none; }
+.spec-line { border-top: 1px solid var(--color-line); background: transparent; }
+.spec-line:hover { background: color-mix(in srgb, var(--color-soft) 60%, transparent); }
+.att-card { border-radius: 20px; }
+.cup-card { border-radius: 20px; }
+.cup-card-head { border-bottom: 0; }
+.cup-card-foot { font-family: var(--font-sans); font-size: 13px; font-weight: 800; }
+.cup-chip { border: 1px solid rgb(59 36 0 / 0.25); }
+.cup-badge { border: 1px solid var(--color-line); border-radius: 10px; box-shadow: var(--shadow-btn); }
+.cup-choice-on { box-shadow: var(--shadow-btn); }
+.xp-gain { border-width: 1px; border-radius: 999px; padding: 2px 8px; }
+
+/* Bladeren tussen pagina's: iets zachter */
+.page-enter { animation: page-enter 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* Losse 2px-scheidingslijnen in pagina's: 1px. Retro-onderdelen houden 2px. */
+.border-b-2.border-line { border-bottom-width: 1px; }
+.border-t-2.border-line { border-top-width: 1px; }
+.border-l-2.border-line { border-left-width: 1px; }
+.player-card .border-b-2.border-line, .select-screen .border-b-2.border-line { border-bottom-width: 2px; }
+.player-card .border-t-2.border-line, .select-screen .border-t-2.border-line { border-top-width: 2px; }
+.player-card .border-l-2.border-line { border-left-width: 2px; }
+.divide-y-2 > :not(:last-child) { border-bottom-width: 1px; }
+.hub-panel-foot, .cup-card-foot { text-transform: lowercase; }
+.hub-panel-foot::first-letter, .cup-card-foot::first-letter { text-transform: uppercase; }

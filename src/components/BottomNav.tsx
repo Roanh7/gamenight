@@ -1,26 +1,28 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ActiveNight } from "@/lib/data";
 import { PixelIcon, type PixelIconName } from "./PixelIcon";
 import { playClick, soundOn } from "@/lib/sfx";
 
-const ITEMS: { href: string; label: string; icon: PixelIconName; match: (p: string) => boolean }[] = [
-  { href: "/", label: "Home", icon: "home", match: (p) => p === "/" || p.startsWith("/nieuws") },
-  { href: "/agenda", label: "Agenda", icon: "calendar", match: (p) => p.startsWith("/agenda") },
-  { href: "/games", label: "Games", icon: "gamepad", match: (p) => p.startsWith("/games") },
-  { href: "/spelers", label: "Players", icon: "players", match: (p) => p.startsWith("/spelers") || p.startsWith("/account") },
-  { href: "/ranking", label: "Ranking", icon: "trophy", match: (p) => p.startsWith("/ranking") || p.startsWith("/records") },
+// Elk onderdeel heeft zijn eigen kleur (Clean Console)
+const ITEMS: { href: string; label: string; icon: PixelIconName; tone: string; match: (p: string) => boolean }[] = [
+  { href: "/", label: "Home", icon: "home", tone: "var(--color-red)", match: (p) => p === "/" || p.startsWith("/nieuws") },
+  { href: "/agenda", label: "Agenda", icon: "calendar", tone: "var(--color-blue)", match: (p) => p.startsWith("/agenda") },
+  { href: "/games", label: "Games", icon: "gamepad", tone: "var(--color-green)", match: (p) => p.startsWith("/games") },
+  { href: "/spelers", label: "Players", icon: "players", tone: "var(--color-purple)", match: (p) => p.startsWith("/spelers") || p.startsWith("/account") },
+  { href: "/ranking", label: "Ranking", icon: "trophy", tone: "var(--color-orange)", match: (p) => p.startsWith("/ranking") || p.startsWith("/records") || p.startsWith("/smash-cup") },
 ];
 
 /** Eén knop van het zwevende menu. */
-function Key({ href, label, icon, active, accent }: { href: string; label: string; icon: PixelIconName; active: boolean; accent?: boolean }) {
+function Key({ href, label, icon, active, accent, tone }: { href: string; label: string; icon: PixelIconName; active: boolean; accent?: boolean; tone?: string }) {
   return (
     <li className="min-w-0">
       <Link
         href={href}
+        style={tone ? ({ ["--tab" as string]: tone } as CSSProperties) : undefined}
         className={`dock-key ${active ? "is-on" : ""} ${accent ? "is-accent" : ""}`}
         aria-current={active ? "page" : undefined}
         onClick={() => {
@@ -120,8 +122,8 @@ export function BottomNav({ live, liveOff }: { live: ActiveNight | null; liveOff
         </button>
       )}
       <ul className="dock grid-cols-5">
-        {ITEMS.map(({ href, label, icon, match }) => (
-          <Key key={href} href={href} label={label} icon={icon} active={match(path)} />
+        {ITEMS.map(({ href, label, icon, tone, match }) => (
+          <Key key={href} href={href} label={label} icon={icon} tone={tone} active={match(path)} />
         ))}
       </ul>
     </nav>

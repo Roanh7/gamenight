@@ -397,7 +397,9 @@ export function HubView({ d, news, overlays }: { d: HubData; news: ReactNode; ov
         <HudTile icon="target" tone="var(--color-green)" label="WIN %" value={winRate === null ? "–" : `${winRate}%`} />
         <HudTile icon="flame" tone="var(--color-orange)" label="STREAK" value={String(streak.wins)} />
         <div className="hud-tile" style={{ ["--hud" as string]: "var(--color-blue)" }}>
-          <PixelIcon name="bars" size={14} className="hud-icon" />
+          <span className="hud-icon" aria-hidden>
+            <PixelIcon name="bars" size={16} />
+          </span>
           <div
             className="flex h-[20px] items-center gap-[3px]"
             role="img"
@@ -489,7 +491,9 @@ export function HubView({ d, news, overlays }: { d: HubData; news: ReactNode; ov
 function HudTile({ icon, tone, label, value }: { icon: "target" | "flame" | "crown"; tone: string; label: string; value: string }) {
   return (
     <div className="hud-tile" style={{ ["--hud" as string]: tone }}>
-      <PixelIcon name={icon} size={14} className="hud-icon" />
+      <span className="hud-icon" aria-hidden>
+        <PixelIcon name={icon} size={16} />
+      </span>
       <p className="pixel flex h-[20px] items-center text-[15px] leading-none">{value}</p>
       <p className="pixel text-[10px] text-muted">{label}</p>
     </div>

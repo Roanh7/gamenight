@@ -176,13 +176,16 @@ export function StartChecklist({
   return (
     <section className="hub-panel" style={{ ["--panel" as string]: "var(--color-yellow-soft)" }} aria-label="Startlijstje">
       <div className="hub-panel-head">
-        <h2 className="pixel flex items-center gap-1.5 text-[10px]">
-          <PixelIcon name="gamepad" size={12} /> GET READY
+        <h2 className="panel-title">
+          <span className="panel-ico" aria-hidden>
+            <PixelIcon name="gamepad" size={14} />
+          </span>
+          <span className="panel-title-text">Get ready</span>
         </h2>
         <span className="flex items-center gap-2">
           <span className="flex gap-[3px]" role="img" aria-label={`${done} van ${steps.length} stappen klaar`}>
             {steps.map((s) => (
-              <span key={s.id} className={`h-2.5 w-4 border-2 border-line ${s.done ? "bg-green" : "bg-paper"}`} />
+              <span key={s.id} className={`h-2 w-4 rounded-full ${s.done ? "bg-green" : "bg-soft"}`} />
             ))}
           </span>
           <span className="pixel text-[10px]">
@@ -190,7 +193,7 @@ export function StartChecklist({
           </span>
         </span>
       </div>
-      <ul className="divide-y-2 divide-soft">
+      <ul className="divide-y divide-line">
         {steps.map((s) => (
           <li key={s.id} className={`px-3 py-2.5 ${s.done ? "start-done" : ""}`}>
             <div className="flex items-center gap-3">

@@ -149,7 +149,7 @@ export async function PlayerProfile({
       {isMe && unseenBanners(unlockRows, profile.id).length === 0 && (
         <FrameUnlock ids={unseenFrames(unlockRows, profile.id)} userId={profile.id} name={profile.username} color={profile.avatar_color} emoji={profile.avatar_emoji} pixel={profile.avatar_pixel} />
       )}
-      <section className="card overflow-hidden">
+      <section className="card player-card overflow-hidden">
         <div className="relative h-28 border-b-2 border-line">
           <Banner id={banner} />
           {isMe && (
