@@ -587,8 +587,8 @@ export default async function UitlegPage() {
               werkt dit alleen als de app op je beginscherm staat.
             </li>
             <li>
-              <b>🌙 Nachtmodus:</b> staat je iPhone op donker, dan wordt de app dat ook, met sterren in plaats van
-              wolkjes. Op je account kun je ook zelf kiezen: Auto, Licht of Nacht.
+              <b>🕹️ Neon Arcade:</b> de app is altijd donker, met neon-kleuren en een sterrenhemel. Staat je iPhone
+              op &quot;minder beweging&quot;, dan gloeit en flikkert er niets.
             </li>
             <li>
               <b>🎮 Startscherm:</b> de eerste keer per dag dat je de app opent, start hij op als een spelcomputer.

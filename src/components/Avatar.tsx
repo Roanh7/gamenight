@@ -64,6 +64,7 @@ export function Avatar({ name, color, url, emoji, pixel, frame, size = "md", cro
   const style = normalizeStyle(pixel);
   const fr = safeFrame(frame);
   const framed = fr !== "none";
+  const letter = !style && !url && !emoji;
 
   // Inhoud (zonder rand als er een frame omheen komt)
   const inner = style ? (
@@ -76,7 +77,7 @@ export function Avatar({ name, color, url, emoji, pixel, frame, size = "md", cro
       {emoji}
     </span>
   ) : (
-    <span className={`${s.text} ${BG[c]} ${TEXT_ON[c]} font-pixel flex h-full w-full items-center justify-center uppercase`} aria-hidden>
+    <span className={`${s.text} ${BG[c]} ${TEXT_ON[c]} av-letter font-pixel flex h-full w-full items-center justify-center uppercase`} aria-hidden>
       {name.slice(0, 1)}
     </span>
   );
@@ -91,7 +92,12 @@ export function Avatar({ name, color, url, emoji, pixel, frame, size = "md", cro
           <FrameArt id={fr} simple={size === "xs"} />
         </span>
       ) : (
-        <span className={`${s.box} ${s.round} block overflow-hidden border-2 border-line`}>{inner}</span>
+        <span
+          className={`${s.box} ${s.round} block overflow-hidden border-2 border-line ${letter ? "av-neon" : ""}`}
+          style={letter ? ({ ["--av" as string]: `var(--color-${c})` } as React.CSSProperties) : undefined}
+        >
+          {inner}
+        </span>
       )}
       {crown && (
         <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[13px]" aria-label="kampioen">

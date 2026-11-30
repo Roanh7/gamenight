@@ -15,7 +15,6 @@ import { Avatar } from "@/components/Avatar";
 import { FRAME_BY_ID, FRAMES, ownedFrames, safeFrame } from "@/lib/frames";
 import { normalizeStyle, PRESET_BY_ID } from "@/lib/pixelAvatar";
 import { SoundToggle } from "@/components/Celebrate";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { PushToggle } from "@/components/PushToggle";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Flash } from "@/components/Flash";
@@ -159,12 +158,6 @@ export default async function AccountPage(props: PageProps<"/account">) {
           Bij een nieuwe gamenight, een nieuwe speler, reacties en comments op jouw nieuws, als je bevestigd bent, als de datum vaststaat, als de avond begint, de recap, en
           een uur van tevoren.
         </p>
-      </div>
-
-      <div className="card mt-3 px-4 py-3">
-        <p className="mb-2 font-black">🌙 Weergave</p>
-        <ThemeToggle />
-        <p className="mt-2 text-xs text-muted">Auto volgt je iPhone: is die donker, dan krijg je de nachtmodus.</p>
       </div>
 
       <div className="card mt-3 flex items-center justify-between gap-3 px-4 py-3">

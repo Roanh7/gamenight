@@ -25,10 +25,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f1e7" },
-    { media: "(prefers-color-scheme: dark)", color: "#16141f" },
-  ],
+  // Neon Arcade: de app is altijd donker
+  themeColor: "#16141f",
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -36,7 +35,6 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [me, jar] = await Promise.all([getMe(), cookies()]);
-  const theme = jar.get("gn-theme")?.value;
   const live = me ? await getMyActiveNight() : null;
   const liveOff = !!live && jar.get("gn-nav")?.value === `normal:${live.id}`;
   const season = seasonTheme();
@@ -44,7 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang="nl"
-      data-theme={theme === "light" || theme === "dark" ? theme : undefined}
+      data-theme="dark"
       data-season={season ?? undefined}
       // Het startscherm-script zet data-boot op <html> vóórdat React start
       suppressHydrationWarning
