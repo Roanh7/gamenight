@@ -229,7 +229,8 @@ export function HubView({ d, news, overlays }: { d: HubData; news: ReactNode; ov
   } = d;
   const headLink = "shrink-0 text-[12px] font-bold hover:underline";
   // Begroeting bovenaan (Neon Arcade)
-  const daysLeft = nextNight && nextNight.status === "planned" ? Math.max(0, Math.ceil((Date.parse(nextNight.starts_at) - nowMs()) / 86_400_000)) : null;
+  const nlDay = (ms: number) => Date.parse(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date(ms)));
+  const daysLeft = nextNight && nextNight.status === "planned" ? Math.max(0, Math.round((nlDay(Date.parse(nextNight.starts_at)) - nlDay(nowMs())) / 86_400_000)) : null;
   const subline =
     nextNight?.status === "live"
       ? `${nextNight.title} is nu bezig 🔴`

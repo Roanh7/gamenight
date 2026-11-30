@@ -134,7 +134,7 @@ export default async function RankingPage(props: PageProps<"/ranking">) {
           {/* Seizoensbanner */}
           {season !== "all" && (
             <section
-              className={`card mt-3 p-4 ${isCurrent ? "bg-blue text-white" : "bg-yellow"}`}
+              className={`card neon-season mt-3 p-4 ${isCurrent ? "text-white" : "bg-yellow"}`}
             >
               <p className="pixel text-[10px] opacity-90">
                 SEIZOEN {seasonLabel(season).toUpperCase()}

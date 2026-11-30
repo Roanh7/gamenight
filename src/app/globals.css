@@ -1622,3 +1622,5 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .cup-badge { border: 1px solid var(--surface-line); border-radius: 10px; background: var(--surface-solid); }
 .xp-gain { border-width: 1px; border-radius: 999px; padding: 2px 8px; }
 .page-enter { animation: page-enter 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* Seizoensbanner op Ranking: neon gradient */
+.card.neon-season.text-white { border: 0; background: linear-gradient(120deg, var(--neon-purple), #3b5cff 55%, var(--neon-cyan)); box-shadow: 0 12px 34px -14px color-mix(in srgb, var(--neon-cyan) calc(70% * var(--glow)), transparent); }
