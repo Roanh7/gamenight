@@ -176,8 +176,8 @@ export function TeamScoreBoard({
         return;
       }
       engine.discard();
-      router.replace(`/agenda/${nightId}/host/potje/${matchId}?klaar=1`);
-      router.refresh();
+      // Volledig opnieuw laden: router.replace + refresh onderbraken elkaar soms, waardoor de uitslag niet verscheen
+      window.location.replace(`/agenda/${nightId}/host/potje/${matchId}?klaar=1`);
     });
   }
 
