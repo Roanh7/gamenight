@@ -1,5 +1,7 @@
 "use client";
 
+import { askConfirm } from "@/lib/confirm";
+
 import { useState, useTransition } from "react";
 import { createResetCode } from "../actions";
 
@@ -16,8 +18,8 @@ export function ResetCodes({ players }: { players: Player[] }) {
   const shown = players.filter((p) => (p.username + " " + p.email).toLowerCase().includes(q.trim().toLowerCase()));
   const pretty = (c: string) => `${c.slice(0, 4)}-${c.slice(4)}`;
 
-  function make(p: Player) {
-    if (!window.confirm(`Nieuwe herstelcode maken voor ${p.username}? Een eerdere code van ${p.username} vervalt dan.`)) return;
+  async function make(p: Player) {
+    if (!(await askConfirm(`Nieuwe herstelcode maken voor ${p.username}?`, { detail: `Een eerdere code van ${p.username} vervalt dan.`, okText: "Code maken" }))) return;
     start(async () => {
       setErr(null);
       setCopied(false);

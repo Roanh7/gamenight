@@ -10,6 +10,7 @@ import { Logo } from "@/components/Logo";
 import { Avatar } from "@/components/Avatar";
 import { PlayerMenu } from "@/components/PlayerMenu";
 import { PageTransition } from "@/components/PageTransition";
+import { ConfirmHost } from "@/components/ConfirmHost";
 import { getMyActiveNight } from "@/lib/live";
 import { ScoreSyncAgent } from "@/components/ScoreSyncAgent";
 import { CeremonyListener } from "@/components/CeremonyListener";
@@ -95,6 +96,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <PageTransition>{children}</PageTransition>
         </main>
         {me && <BottomNav live={live} liveOff={liveOff} />}
+        <ConfirmHost />
         {me && <CeremonyListener />}
       </body>
     </html>

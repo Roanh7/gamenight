@@ -1,5 +1,7 @@
 "use client";
 
+import { askConfirm } from "@/lib/confirm";
+
 import { unlockAudio } from "@/lib/sfx";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
@@ -115,9 +117,9 @@ export function ScoreBoard({
     return engine.count() === 0;
   }
 
-  function finish() {
+  async function finish() {
     unlockAudio();
-    if (!window.confirm("Potje afronden? De punten gaan dan naar de ranglijst.")) return;
+    if (!(await askConfirm("Potje afronden?", { detail: "De punten gaan dan naar de ranglijst.", okText: "🏁 Afronden" }))) return;
     startFinish(async () => {
       setError(null);
       if (!(await flushAll())) {
@@ -137,11 +139,11 @@ export function ScoreBoard({
     });
   }
 
-  function finishQuick() {
+  async function finishQuick() {
     unlockAudio();
     const w = players.find((p) => p.id === winner);
     if (!w) return;
-    if (!window.confirm(`${w.username} wint dit potje? De punten gaan dan naar de ranglijst.`)) return;
+    if (!(await askConfirm(`${w.username} wint dit potje?`, { detail: "De punten gaan dan naar de ranglijst.", okText: "Ja, afronden" }))) return;
     startFinish(async () => {
       setError(null);
       engine.discard(); // punten tellen telt niet mee: alleen de winnaar

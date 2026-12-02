@@ -21,6 +21,7 @@ import {
 } from "../../actions";
 import { Avatar } from "@/components/Avatar";
 import { GameIcon } from "@/components/GameIcon";
+import { PlayerPicker } from "@/components/PlayerPicker";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Flash } from "@/components/Flash";
 import { PageHeader, SectionTitle, StatusChip } from "@/components/ui";
@@ -58,8 +59,12 @@ export default async function HostPage(props: PageProps<"/agenda/[id]/host">) {
     (g) => games.byId.get(g)!,
   );
   const picked = typeof sp.game === "string" && order.includes(sp.game) ? sp.game : undefined;
-  const defaultGame = picked ?? tonight[0]?.id;
+  // Geen game vooraf aangevinkt (behalve via ?game=…), zodat je niet per ongeluk de verkeerde start
+  const defaultGame = picked;
   const notTonight = games.list.filter((g) => !order.includes(g.id));
+  // Spelers van het laatst gestarte potje (voor "Zelfde als vorig potje")
+  const lastMatch = [...matches].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  const lastIds = lastMatch ? [...(data.teams.get(lastMatch.id)?.keys() ?? [])] : [];
   // 📅 Aanwezigheid: meegespeeld = automatisch; anders kan de host iemand aanwezig zetten
   const finishedIds = new Set(matches.filter((m) => m.status === "finished").map((m) => m.id));
   const playedBy = new Set(nightResults.filter((r) => finishedIds.has(r.match_id)).map((r) => r.user_id));
@@ -94,7 +99,7 @@ export default async function HostPage(props: PageProps<"/agenda/[id]/host">) {
       <section className="card p-4">
         <p className="mb-3 text-sm font-bold text-muted">
           {night.status === "planned" && "De avond staat gepland. Start hem als jullie gaan spelen; stemmen sluit dan."}
-          {night.status === "live" && "De avond is bezig. Start potjes en houd de scores bij."}
+          {night.status === "live" && "De avond is bezig. Start hieronder een potje. Klaar met spelen? Sluit de avond helemaal onderaan af."}
           {night.status === "finished" && "Deze avond is afgelopen. GG!"}
           {night.status === "cancelled" && "Deze avond is afgelast."}
         </p>
@@ -104,12 +109,7 @@ export default async function HostPage(props: PageProps<"/agenda/[id]/host">) {
               <Play size={18} strokeWidth={3} /> Start de avond
             </StatusButton>
           )}
-          {night.status === "live" && (
-            <StatusButton id={id} status="finished" className="btn btn-green col-span-2" confirm="Avond afsluiten?">
-              <Flag size={18} strokeWidth={3} /> Avond afsluiten
-            </StatusButton>
-          )}
-          {(night.status === "finished" || night.status === "cancelled" || night.status === "live") && (
+          {(night.status === "finished" || night.status === "cancelled") && (
             <StatusButton id={id} status="planned" className="btn btn-secondary btn-sm">
               Terug naar gepland
             </StatusButton>
@@ -147,7 +147,7 @@ export default async function HostPage(props: PageProps<"/agenda/[id]/host">) {
                         key={g.id}
                         className="flex min-w-0 cursor-pointer items-center gap-2 rounded-xl border-2 border-line bg-paper px-2 py-2 has-[:checked]:bg-yellow has-[:checked]:text-night has-[:checked]:shadow-[0_3px_0_var(--color-line)]"
                       >
-                        <input type="radio" name="game_id" value={g.id} defaultChecked={g.id === defaultGame} required className="sr-only" />
+                        <input type="radio" name="game_id" value={g.id} defaultChecked={g.id === defaultGame} className="sr-only" />
                         <GameIcon icon={g.icon} color={g.color} size="sm" />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-black">{g.name}</span>
@@ -172,29 +172,16 @@ export default async function HostPage(props: PageProps<"/agenda/[id]/host">) {
                 <p className="mt-1.5 text-xs font-bold text-muted">Tik de game aan die jullie nu gaan spelen. De volgorde maakt niet uit.</p>
               </fieldset>
               <UnderdogActive players={udHere} note="Alleen als ze meespelen en winnen. De status wordt vastgelegd bij de start van het potje." />
-              <fieldset>
-                <legend className="label">Spelers</legend>
-                <div className="grid grid-cols-2 gap-2">
-                  {confirmed.map((p) => {
-                    const pr = profiles.byId.get(p.user_id);
-                    if (!pr) return null;
-                    return (
-                      <label
-                        key={p.user_id}
-                        className="flex cursor-pointer items-center gap-2 rounded-xl border-2 border-line bg-paper px-2 py-2 has-[:checked]:bg-green-soft"
-                      >
-                        <input type="checkbox" name="players" value={p.user_id} defaultChecked className="h-4 w-4 accent-[#22a04b]" />
-                        <Avatar name={pr.username} color={pr.avatar_color} url={pr.avatar_url} emoji={pr.avatar_emoji} pixel={pr.avatar_pixel} frame={pr.avatar_frame} size="xs" />
-                        <span className="truncate text-sm font-bold">{pr.username}</span>
-                        {ud.has(p.user_id) && <span className="ml-auto shrink-0 text-sm" title="Underdog">🐺</span>}
-                      </label>
-                    );
-                  })}
-                </div>
-                {confirmed.length < 2 && (
-                  <p className="mt-2 text-xs font-bold text-red">Bevestig eerst minimaal 2 deelnemers hieronder.</p>
-                )}
-              </fieldset>
+              <PlayerPicker
+                players={confirmed
+                  .map((p) => profiles.byId.get(p.user_id))
+                  .filter((p): p is NonNullable<typeof p> => !!p)
+                  .map((p) => ({ ...p, underdog: ud.has(p.id) }))}
+                lastIds={lastIds}
+              />
+              {confirmed.length < 2 && (
+                <p className="-mt-2 text-xs font-bold text-red">Bevestig eerst minimaal 2 deelnemers hieronder.</p>
+              )}
               <SubmitButton className="btn btn-primary w-full" pendingText="Starten…" disabled={!tonight.length}>
                 <Play size={18} strokeWidth={3} /> Start potje & tel scores
               </SubmitButton>
@@ -422,6 +409,26 @@ export default async function HostPage(props: PageProps<"/agenda/[id]/host">) {
         ✏️ <span className="flex-1">Naam, datum, locatie, host of games wijzigen</span>
         <ChevronRight size={18} strokeWidth={3} />
       </Link>
+
+      {/* Avond afsluiten: bewust helemaal onderaan, zodat je er niet per ongeluk op tikt */}
+      {night.status === "live" && (
+        <>
+          <SectionTitle>Klaar met spelen?</SectionTitle>
+          <section className="card p-4">
+            <p className="mb-3 text-sm font-medium text-muted">
+              Sluit de avond af als alle potjes klaar zijn. Daarna start de Podium Ceremony voor iedereen.
+            </p>
+            <div className="grid gap-2">
+              <StatusButton id={id} status="finished" className="btn btn-green" confirm="Avond afsluiten?">
+                <Flag size={18} strokeWidth={3} /> Avond afsluiten
+              </StatusButton>
+              <StatusButton id={id} status="planned" className="btn btn-secondary btn-sm">
+                Terug naar gepland
+              </StatusButton>
+            </div>
+          </section>
+        </>
+      )}
     </div>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { askConfirm } from "@/lib/confirm";
+
 import { unlockAudio } from "@/lib/sfx";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
@@ -88,23 +90,26 @@ export function TeamScoreBoard({
     setAssign(Object.fromEntries(order.map((p, i) => [p.id, names[i % names.length]])));
   }
 
+  /** Alle teams in één keer opslaan (één verzoek, i.p.v. één per speler) */
   function saveTeams() {
     startSaveTeams(async () => {
       setError(null);
-      for (const p of players) {
-        const { error } = await supabase
-          .from("match_players")
-          .update({ team: assign[p.id] })
-          .eq("match_id", matchId)
-          .eq("user_id", p.id);
-        if (error) {
-          setError("Teams opslaan lukte niet. Probeer het opnieuw.");
-          return;
-        }
+      const { error } = await supabase.rpc("set_match_teams", { p_match: matchId, p_teams: assign });
+      if (error) {
+        setError(error.message?.replace(/^.*?: /, "") || "Teams opslaan lukte niet. Probeer het opnieuw.");
+        return;
       }
       setEditingTeams(false);
       router.refresh();
     });
+  }
+
+  /* Tik een speler aan, en daarna het team waar hij heen moet */
+  const [sel, setSel] = useState<string | null>(null);
+  function moveTo(team: string) {
+    if (!sel) return;
+    setAssign({ ...assign, [sel]: team });
+    setSel(null);
   }
 
   /* ---------- Stap 2: scores per team ---------- */
@@ -116,8 +121,8 @@ export function TeamScoreBoard({
   const roundsInUse = Math.max(1, ...engine.keys().map((k) => splitKey(k).round));
   const [extraRounds, setExtraRounds] = useState(0);
   const rounds = roundsInUse + extraRounds;
-  const [picked, setRound] = useState<number | null>(null);
-  const round = Math.min(picked ?? rounds, rounds);
+  const [pickedRound, setRound] = useState<number | null>(null);
+  const round = Math.min(pickedRound ?? rounds, rounds);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [finishing, startFinish] = useTransition();
@@ -159,9 +164,9 @@ export function TeamScoreBoard({
     return engine.count() === 0;
   }
 
-  function finish() {
+  async function finish() {
     unlockAudio();
-    if (!window.confirm("Potje afronden? De punten gaan dan naar de ranglijst.")) return;
+    if (!(await askConfirm("Potje afronden?", { detail: "De punten gaan dan naar de ranglijst.", okText: "🏁 Afronden" }))) return;
     startFinish(async () => {
       setError(null);
       if (!(await flushAll())) {
@@ -220,27 +225,58 @@ export function TeamScoreBoard({
               <Plus size={18} strokeWidth={3} />
             </button>
           </div>
-          <ul className="divide-y-2 divide-soft">
-            {players.map((p) => (
-              <li key={p.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
-                <Avatar name={p.username} color={p.avatar_color} url={p.avatar_url} emoji={p.avatar_emoji} pixel={p.avatar_pixel} frame={p.avatar_frame} size="sm" />
-                <span className="min-w-0 flex-1 truncate font-black">{p.username}</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {names.map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => setAssign({ ...assign, [p.id]: t })}
-                      aria-pressed={assign[p.id] === t}
-                      className={`chip px-3 py-1.5 text-sm ${assign[p.id] === t ? colorOf(t) : "bg-paper"}`}
-                    >
-                      {t}
-                    </button>
+          <p className="px-4 pt-3 text-xs font-medium text-muted">
+            {sel
+              ? `Tik nu het team waar ${players.find((p) => p.id === sel)?.username ?? "deze speler"} heen moet.`
+              : "Tik op een speler en daarna op het team waar hij heen moet. Of tik op Willekeurig."}
+          </p>
+          {players.some((p) => !assign[p.id]) && (
+            <div className="px-3 pt-3">
+              <p className="mb-1.5 px-1 text-xs font-black text-muted">Nog zonder team</p>
+              <div className="flex flex-wrap gap-1.5">
+                {players
+                  .filter((p) => !assign[p.id])
+                  .map((p) => (
+                    <PlayerChip key={p.id} p={p} on={sel === p.id} onClick={() => setSel(sel === p.id ? null : p.id)} />
                   ))}
+              </div>
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-2 p-3">
+            {names.map((t) => {
+              const members = players.filter((p) => assign[p.id] === t);
+              return (
+                <div
+                  key={t}
+                  role="button"
+                  tabIndex={sel ? 0 : -1}
+                  aria-label={sel ? `Naar ${t}` : t}
+                  onClick={() => moveTo(t)}
+                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && moveTo(t)}
+                  className={`team-box ${sel ? "is-target" : ""}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`chip ${colorOf(t)}`}>{t}</span>
+                    <span className="pixel text-[10px] text-muted">{members.length}</span>
+                  </div>
+                  <div className="mt-2 flex min-h-9 flex-wrap gap-1.5">
+                    {members.map((p) => (
+                      <PlayerChip
+                        key={p.id}
+                        p={p}
+                        on={sel === p.id}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSel(sel === p.id ? null : p.id);
+                        }}
+                      />
+                    ))}
+                    {!members.length && <span className="self-center text-xs text-muted">Leeg</span>}
+                  </div>
                 </div>
-              </li>
-            ))}
-          </ul>
+              );
+            })}
+          </div>
         </section>
         {error && (
           <p role="alert" className="mt-4 rounded-xl border-2 border-line bg-red-soft px-3 py-2 text-sm font-bold">
@@ -408,5 +444,14 @@ export function TeamScoreBoard({
         </button>
       </ActionBar>
     </div>
+  );
+}
+
+function PlayerChip({ p, on, onClick }: { p: Player; on: boolean; onClick: (e: React.MouseEvent) => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={on} className={`team-player ${on ? "is-on" : ""}`}>
+      <Avatar name={p.username} color={p.avatar_color} url={p.avatar_url} emoji={p.avatar_emoji} pixel={p.avatar_pixel} frame={p.avatar_frame} size="xs" />
+      <span className="max-w-[88px] truncate">{p.username}</span>
+    </button>
   );
 }

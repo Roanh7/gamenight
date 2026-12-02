@@ -157,10 +157,10 @@ export default async function MatchPage(props: PageProps<"/agenda/[id]/host/potj
       ) : (
         <>
           {sp.klaar && <Celebrate kind={winner || teamWinners.length ? "win" : "draw"} />}
-          <section className={`card mb-4 p-6 text-center ${sp.klaar ? "animate-pop" : ""} ${winner || teamWinners.length ? "bg-yellow" : "bg-soft"}`}>
+          <section className={`win-banner mb-4 p-6 text-center ${sp.klaar ? "animate-pop" : ""} ${winner || teamWinners.length ? "is-win" : ""}`}>
             {winner ? (
               <>
-                <p className="pixel text-[10px]">WINNER!</p>
+                <p className="pixel text-[11px] glow-yellow">WINNER!</p>
                 <div className="mt-3 flex justify-center">
                   <Avatar name={winner.username} color={winner.avatar_color} url={winner.avatar_url} emoji={winner.avatar_emoji} pixel={winner.avatar_pixel} frame={winner.avatar_frame} size="xl" crown />
                 </div>
@@ -172,7 +172,7 @@ export default async function MatchPage(props: PageProps<"/agenda/[id]/host/potj
               </>
             ) : teamWinners.length > 1 || match.winning_team ? (
               <>
-                <p className="pixel text-[10px]">{match.winning_team ? `${match.winning_team.toUpperCase()} WINNEN!` : "TEAM WINS!"}</p>
+                <p className="pixel text-[11px] glow-yellow">{match.winning_team ? `${match.winning_team.toUpperCase()} WINNEN!` : "TEAM WINS!"}</p>
                 <div className="mt-3 flex justify-center -space-x-2">
                   {teamWinners.map((p) => (
                     <Avatar key={p.id} name={p.username} color={p.avatar_color} url={p.avatar_url} emoji={p.avatar_emoji} pixel={p.avatar_pixel} frame={p.avatar_frame} size="lg" crown />
@@ -183,7 +183,7 @@ export default async function MatchPage(props: PageProps<"/agenda/[id]/host/potj
               </>
             ) : (
               <>
-                <p className="pixel text-[10px]">DRAW</p>
+                <p className="pixel text-[11px] glow-cyan">DRAW</p>
                 <p className="mt-3 text-4xl">🤝</p>
                 <p className="mt-2 text-xl font-black">Gelijkspel!</p>
                 <p className="text-sm font-bold">Gelijke stand bovenaan: geen winnaar.</p>

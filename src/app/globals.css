@@ -1752,3 +1752,76 @@ body::after {
 .match-fold[open] .fold-chevron { transform: rotate(180deg); }
 .people-fold > summary::-webkit-details-marker { display: none; }
 .people-fold[open] .fold-chevron { transform: rotate(180deg); }
+
+/* Bevestigingsvenster (vervangt de grijze iPhone-pop-up) */
+.confirm-overlay {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+  background: rgb(6 4 16 / 0.62);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  animation: confirm-fade 140ms ease both;
+}
+@media (min-width: 640px) { .confirm-overlay { align-items: center; } }
+.confirm-box {
+  width: 100%; max-width: 420px; padding: 20px;
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--neon-cyan) 35%, transparent);
+  background: linear-gradient(180deg, #221d3c, #171329);
+  color: var(--color-ink);
+  box-shadow: 0 0 40px -10px var(--neon-cyan), 0 24px 60px -20px #000;
+  animation: confirm-pop 180ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.btn-danger { background: linear-gradient(90deg, #ff2d55, #ff7a1a); color: #fff; box-shadow: 0 8px 26px -8px rgb(255 45 85 / 0.7); }
+@keyframes confirm-fade { from { opacity: 0; } }
+@keyframes confirm-pop { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
+@media (prefers-reduced-motion: reduce) { .confirm-overlay, .confirm-box { animation: none; } }
+
+/* Teams verdelen: een vak per team, spelers aantikken en verplaatsen */
+.team-box {
+  min-width: 0; padding: 10px; border-radius: 16px;
+  border: 1px solid var(--surface-line); background: rgb(255 255 255 / 0.03);
+  transition: border-color 140ms, box-shadow 140ms, background-color 140ms;
+}
+.team-box.is-target { cursor: pointer; border-color: color-mix(in srgb, var(--neon-cyan) 55%, transparent); box-shadow: 0 0 18px -8px var(--neon-cyan); }
+.team-box.is-target:active { background: color-mix(in srgb, var(--neon-cyan) 10%, transparent); }
+.team-player {
+  display: inline-flex; max-width: 100%; align-items: center; gap: 5px; padding: 3px 8px 3px 3px;
+  border-radius: 999px; border: 1px solid var(--surface-line); background: var(--color-soft);
+  font-size: 12px; font-weight: 700;
+}
+.team-player.is-on { border-color: var(--neon-pink); background: color-mix(in srgb, var(--neon-pink) 22%, var(--color-soft)); box-shadow: 0 0 14px -4px var(--neon-pink); }
+
+/* Winnaar na een potje: gouden neon i.p.v. een fel geel vlak */
+.win-banner {
+  border-radius: 24px;
+  border: 1px solid var(--surface-line);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.win-banner.is-win {
+  border: 1.5px solid color-mix(in srgb, var(--neon-yellow) 70%, transparent);
+  background:
+    radial-gradient(80% 70% at 50% 0%, color-mix(in srgb, var(--neon-yellow) 22%, transparent), transparent 70%),
+    var(--surface);
+  box-shadow: 0 0 40px -12px color-mix(in srgb, var(--neon-orange) 80%, transparent), var(--shadow-1);
+}
+/* Recap: MVP-strook in goud-neon */
+.recap-mvp {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--neon-yellow) 16%, transparent), transparent 75%);
+  border-top: 1px solid var(--surface-line);
+}
+/* Live-strookje boven het menu: dun, glas met gloeiende rode rand */
+.dock-strip.bg-red {
+  min-height: 0;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  border: 1px solid color-mix(in srgb, var(--color-red) 70%, transparent);
+  background: color-mix(in srgb, var(--surface-solid) 88%, transparent);
+  color: var(--color-ink);
+  box-shadow: 0 0 18px -6px var(--color-red);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.dock-strip.bg-red .blink { color: var(--color-red); text-shadow: 0 0 8px var(--color-red); }
+.dock-strip.bg-night { border: 1px solid var(--surface-line); background: color-mix(in srgb, var(--surface-solid) 88%, transparent); }

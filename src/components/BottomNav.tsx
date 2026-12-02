@@ -54,16 +54,22 @@ export function BottomNav({ live, liveOff }: { live: ActiveNight | null; liveOff
   const router = useRouter();
   const ref = useRef<HTMLElement>(null);
 
+  // Op het scorescherm van een potje is het menu weg: meer ruimte voor de scores en de knoppen
+  const hidden = /\/host\/potje\//.test(path);
+
   // Hoogte van de balk doorgeven, zodat knoppen onderaan er precies boven blijven
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (hidden || !el) {
+      document.documentElement.style.setProperty("--nav-h", "0px");
+      return;
+    }
     const set = () => document.documentElement.style.setProperty("--nav-h", `${el.offsetHeight}px`);
     set();
     const ro = new ResizeObserver(set);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [live, liveOff]);
+  }, [live, liveOff, hidden]);
 
   function toggle(off: boolean) {
     if (!live) return;
@@ -72,6 +78,7 @@ export function BottomNav({ live, liveOff }: { live: ActiveNight | null; liveOff
   }
 
   const shell = "dock-wrap";
+  if (hidden) return null;
 
   if (live && !liveOff) {
     const isHost = live.role !== "player";

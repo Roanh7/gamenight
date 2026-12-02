@@ -1,5 +1,7 @@
 "use client";
 
+import { askConfirm } from "@/lib/confirm";
+
 import { unlockAudio } from "@/lib/sfx";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
@@ -68,10 +70,10 @@ export function TeamResult({
   const winners = players.filter((p) => winner && assign[p.id] === winner);
   const winPoints = teamList.find((t) => t.name === winner)?.points ?? 0;
 
-  function finish() {
+  async function finish() {
     unlockAudio();
     if (!winner) return;
-    if (!window.confirm(`${winner} wint? De punten gaan dan naar de ranglijst.`)) return;
+    if (!(await askConfirm(`${winner} wint?`, { detail: "De punten gaan dan naar de ranglijst.", okText: "Ja, afronden" }))) return;
     start(async () => {
       setError(null);
       const supabase = createClient();

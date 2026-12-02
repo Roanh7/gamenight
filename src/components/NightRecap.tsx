@@ -32,14 +32,19 @@ export function NightRecap({
 
   return (
     <section id="recap" className="card mt-4 scroll-mt-20 overflow-hidden">
-      <div className="flex items-center justify-between border-b-2 border-line bg-yellow px-4 py-2">
-        <span className="pixel text-[11px]">🏁 RECAP</span>
-        <span className="text-xs font-black">
+      <div className="hub-panel-head">
+        <h2 className="panel-title">
+          <span className="panel-ico" aria-hidden>
+            🏁
+          </span>
+          <span className="panel-title-text">RECAP</span>
+        </h2>
+        <span className="text-xs font-bold text-muted">
           {recap.matches} {recap.matches === 1 ? "potje" : "potjes"}
         </span>
       </div>
 
-      <div className="flex items-center gap-3 bg-yellow-soft px-4 py-4">
+      <div className="recap-mvp flex items-center gap-3 px-4 py-4">
         {mvp ? (
           <>
             <Avatar name={mvp.username} color={mvp.avatar_color} url={mvp.avatar_url} emoji={mvp.avatar_emoji} pixel={mvp.avatar_pixel} frame={mvp.avatar_frame} size="lg" crown />
