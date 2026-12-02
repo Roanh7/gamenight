@@ -15,7 +15,10 @@ export function MatchResults({
   live,
   liveTeams,
   teams,
+  collapsible = false,
 }: {
+  /** Afgeronde potjes als één regel met de winnaar; tik om de hele uitslag te zien */
+  collapsible?: boolean;
   match: Match;
   game?: Game;
   results: MatchResult[];
@@ -54,6 +57,62 @@ export function MatchResults({
       )}
     </div>
   );
+  if (collapsible && match.status === "finished") {
+    const winners = sorted.filter((r) => r.is_winner);
+    const one = winners.length === 1 ? profiles.get(winners[0].user_id) : undefined;
+    return (
+      <details className="card match-fold overflow-hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5">
+          {game && <GameIcon icon={game.icon} color={game.color} size="sm" />}
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-black">{game?.name ?? "Game"}</span>
+            <span className="block truncate text-xs font-bold text-muted">
+              {match.is_draw ? "🤝 Gelijkspel" : match.winning_team ? `🏆 ${match.winning_team} wint` : one ? `🏆 ${one.username} wint` : "🏆 Afgerond"} · {sorted.length}{" "}
+              spelers
+            </span>
+          </span>
+          {one && !match.winning_team && (
+            <Avatar name={one.username} color={one.avatar_color} url={one.avatar_url} emoji={one.avatar_emoji} pixel={one.avatar_pixel} frame={one.avatar_frame} size="xs" crown />
+          )}
+          {match.winning_team && (
+            <span className="flex shrink-0 -space-x-1.5">
+              {winners.slice(0, 4).map((w) => {
+                const p = profiles.get(w.user_id);
+                return p ? <Avatar key={w.user_id} name={p.username} color={p.avatar_color} url={p.avatar_url} emoji={p.avatar_emoji} pixel={p.avatar_pixel} frame={p.avatar_frame} size="xs" /> : null;
+              })}
+            </span>
+          )}
+          <span className="fold-chevron" aria-hidden>
+            ▾
+          </span>
+        </summary>
+        <div className="border-t-2 border-line">
+          <ol className="divide-y-2 divide-soft">
+            {sorted.map((r) => {
+              const p = profiles.get(r.user_id);
+              return (
+                <li key={r.user_id} className={`flex items-center gap-3 px-3 py-2 ${r.is_winner ? "bg-yellow-soft" : ""}`}>
+                  <RankBadge rank={r.placement} />
+                  <Avatar name={p?.username ?? "?"} color={p?.avatar_color} url={p?.avatar_url} emoji={p?.avatar_emoji} pixel={p?.avatar_pixel} frame={p?.avatar_frame} size="xs" crown={r.is_winner} />
+                  <span className="min-w-0 flex-1 truncate font-bold">{p?.username ?? "Speler"}</span>
+                  {gameType !== "solo" && teams?.get(r.user_id) && <span className={`chip ${r.is_winner ? "bg-yellow" : "bg-soft"}`}>{teams.get(r.user_id)}</span>}
+                  {!isTeamGame && <span className="text-sm font-black">{formatScore(r.total)}</span>}
+                  <span className="min-w-12 shrink-0 whitespace-nowrap text-right text-xs font-black text-green">+{r.league_points} pt</span>
+                </li>
+              );
+            })}
+          </ol>
+          <UnderdogBreakdown rows={underdogRows} />
+          {href && (
+            <Link href={href} className="block border-t-2 border-line px-3 py-2 text-center text-xs font-black text-muted hover:underline">
+              ✏️ Uitslag bekijken of aanpassen
+            </Link>
+          )}
+        </div>
+      </details>
+    );
+  }
+
   return (
     <div className="card overflow-hidden">
       {href ? <Link href={href}>{header}</Link> : header}

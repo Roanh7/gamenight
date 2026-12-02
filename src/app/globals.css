@@ -1736,3 +1736,19 @@ body::after {
 }
 /* Avatars met een frame: zelfde neon-gloed, als ring om het frame heen */
 .av-neon-ring { box-shadow: 0 0 0 2px var(--av), 0 0 14px -2px var(--av); }
+
+/* Recap: mini-podium en inklapbare potjes */
+.mini-podium {
+  display: flex; align-items: flex-start; justify-content: center; padding-top: 4px;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--neon-purple) 45%, transparent), color-mix(in srgb, var(--neon-purple) 10%, transparent));
+  border: 1px solid color-mix(in srgb, var(--neon-purple) 50%, transparent);
+  border-bottom: 0;
+  font-size: 15px;
+}
+.match-fold > summary::-webkit-details-marker { display: none; }
+.match-fold > summary:active { background: var(--color-soft); }
+.fold-chevron { flex-shrink: 0; color: var(--neon-cyan); font-size: 14px; transition: transform 160ms ease; }
+.match-fold[open] .fold-chevron { transform: rotate(180deg); }
+.people-fold > summary::-webkit-details-marker { display: none; }
+.people-fold[open] .fold-chevron { transform: rotate(180deg); }

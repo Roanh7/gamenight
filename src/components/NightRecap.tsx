@@ -6,17 +6,23 @@ import { RecapShare } from "./RecapShare";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
-/** Samenvatting van een afgelopen avond: MVP, stand en prijsjes. */
+/**
+ * Samenvatting van een afgelopen avond: MVP, stand en prijsjes.
+ * "compact" (avondpagina): MVP, top 3 en een knop naar de volledige recap.
+ * "full" (/agenda/[id]/recap): ook de hele stand.
+ */
 export function NightRecap({
   recap,
   profiles,
   nightId,
   title,
+  variant = "compact",
 }: {
   recap: Recap;
   profiles: Map<string, Profile>;
   nightId: string;
   title: string;
+  variant?: "compact" | "full";
 }) {
   const p = (uid: string | null | undefined) => (uid ? profiles.get(uid) : undefined);
   const mvp = p(recap.mvp);
@@ -50,6 +56,9 @@ export function NightRecap({
         )}
       </div>
 
+      {variant === "compact" ? (
+        <TopThree rows={recap.rows} profiles={profiles} />
+      ) : (
       <ol className="divide-y-2 divide-soft border-y-2 border-line">
         {recap.rows.map((r, i) => {
           const pr = p(r.user_id);
@@ -65,6 +74,7 @@ export function NightRecap({
           );
         })}
       </ol>
+      )}
 
       <div className="grid grid-cols-2 gap-2 p-3">
         <div className="rounded-xl border-2 border-line bg-green-soft px-3 py-2">
@@ -79,11 +89,44 @@ export function NightRecap({
         </div>
       </div>
       <div className="space-y-2 px-3 pb-3">
-        <Link href={`/agenda/${nightId}/podium`} className="btn btn-yellow w-full">
-          🏆 BEKIJK PODIUM CEREMONY
-        </Link>
-        <RecapShare nightId={nightId} title={title} />
+        {variant === "compact" && (
+          <Link href={`/agenda/${nightId}/recap`} className="btn btn-primary w-full">
+            📊 Volledige stand & alle potjes
+          </Link>
+        )}
+        <div className="grid grid-cols-2 gap-2">
+          <Link href={`/agenda/${nightId}/podium`} className="btn btn-yellow btn-sm w-full">
+            🏆 Podium
+          </Link>
+          <RecapShare nightId={nightId} title={title} small />
+        </div>
       </div>
     </section>
+  );
+}
+
+/** Mini-podium: 2e · 1e · 3e naast elkaar (gedeelde plekken volgen de volgorde van de stand) */
+function TopThree({ rows, profiles }: { rows: Recap["rows"]; profiles: Map<string, Profile> }) {
+  const top = rows.slice(0, 3);
+  const order = [top[1], top[0], top[2]].filter(Boolean);
+  const height = (r: Recap["rows"][number]) => (r === top[0] ? "h-14" : r === top[1] ? "h-10" : "h-7");
+  return (
+    <div className="flex items-end justify-center gap-2 border-y-2 border-line px-3 pb-0 pt-3">
+      {order.map((r) => {
+        const pr = profiles.get(r.user_id);
+        if (!pr) return null;
+        const place = top.indexOf(r);
+        return (
+          <div key={r.user_id} className="flex w-[30%] min-w-0 flex-col items-center">
+            <Avatar name={pr.username} color={pr.avatar_color} url={pr.avatar_url} emoji={pr.avatar_emoji} pixel={pr.avatar_pixel} frame={pr.avatar_frame} size={place === 0 ? "md" : "sm"} />
+            <p className="mt-1 w-full truncate text-center text-sm font-black">{pr.username}</p>
+            <p className="pixel text-[10px] text-muted">{r.points} PT</p>
+            <div className={`mini-podium mt-1.5 w-full ${height(r)}`}>
+              <span>{MEDALS[place]}</span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }

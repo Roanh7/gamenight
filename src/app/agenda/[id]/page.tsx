@@ -44,6 +44,7 @@ export default async function NightPage(props: PageProps<"/agenda/[id]">) {
   const isPlanner = isPollPlanner(night, me.user.id);
   const bestDate = Math.max(0, ...dateOptions.map((o) => o.voters.length));
   const hasLive = matches.some((m) => m.status === "live");
+  const finished = night.status === "finished";
 
   const host = profiles.byId.get(night.host_id);
   const cohost = night.cohost_id ? profiles.byId.get(night.cohost_id) : undefined;
@@ -78,8 +79,8 @@ export default async function NightPage(props: PageProps<"/agenda/[id]">) {
   const matchesSection = matches.length > 0 && (
         <>
           {hasLive && <LiveRefresh />}
-          <SectionTitle>{hasLive ? "Nu live" : "Potjes van vanavond"}</SectionTitle>
-          <div className="grid gap-3">
+          <SectionTitle>{hasLive ? "Nu live" : finished ? `Potjes (${matches.length})` : "Potjes van vanavond"}</SectionTitle>
+          <div className={`grid ${finished ? "gap-2" : "gap-3"}`}>
             {matches.map((m) => (
               <MatchResults
                 key={m.id}
@@ -91,6 +92,7 @@ export default async function NightPage(props: PageProps<"/agenda/[id]">) {
                 live={live.get(m.id)}
                 teams={teams.get(m.id)}
                 liveTeams={liveTeams.get(m.id)}
+                collapsible={finished}
               />
             ))}
           </div>
@@ -262,8 +264,36 @@ export default async function NightPage(props: PageProps<"/agenda/[id]">) {
 
       {hasLive && matchesSection}
 
-      {/* Deelnemers */}
-      <SectionTitle>Wie komen er? ({participants.length})</SectionTitle>
+      {/* Deelnemers (na afloop ingeklapt: alleen de avatars) */}
+      <SectionTitle>{finished ? `Wie waren er? (${confirmed.length})` : `Wie komen er? (${participants.length})`}</SectionTitle>
+      {finished ? (
+        <details className="card people-fold overflow-hidden">
+          <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3">
+            <span className="flex min-w-0 flex-1 -space-x-1.5 overflow-hidden">
+              {confirmed.slice(0, 9).map((p) => {
+                const pr = profiles.byId.get(p.user_id);
+                return pr ? <Avatar key={p.user_id} name={pr.username} color={pr.avatar_color} url={pr.avatar_url} emoji={pr.avatar_emoji} pixel={pr.avatar_pixel} frame={pr.avatar_frame} size="xs" /> : null;
+              })}
+              {confirmed.length > 9 && <span className="pixel self-center pl-2.5 text-[10px] text-muted">+{confirmed.length - 9}</span>}
+            </span>
+            <span className="shrink-0 text-xs font-bold text-muted">Toon namen</span>
+            <span className="fold-chevron" aria-hidden>
+              ▾
+            </span>
+          </summary>
+          <ul className="flex flex-wrap gap-2 border-t-2 border-line p-4">
+            {confirmed.map((p) => {
+              const pr = profiles.byId.get(p.user_id);
+              return pr ? (
+                <li key={p.user_id} className="chip bg-green-soft py-1 pl-1 text-sm">
+                  <Avatar name={pr.username} color={pr.avatar_color} url={pr.avatar_url} emoji={pr.avatar_emoji} pixel={pr.avatar_pixel} frame={pr.avatar_frame} size="xs" />
+                  {pr.username}
+                </li>
+              ) : null;
+            })}
+          </ul>
+        </details>
+      ) : (
       <section className="card p-4">
         <ul className="flex flex-wrap gap-2">
           {confirmed.map((p) => {
@@ -323,9 +353,10 @@ export default async function NightPage(props: PageProps<"/agenda/[id]">) {
           </form>
         )}
       </section>
+      )}
 
-      {/* Games van de avond */}
-      {isFixed ? (
+      {/* Games van de avond (na afloop staan ze al bij de potjes) */}
+      {finished ? null : isFixed ? (
         <>
           <SectionTitle>Games van vanavond</SectionTitle>
           <ul className="card divide-y-2 divide-soft overflow-hidden">

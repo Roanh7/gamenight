@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Share } from "lucide-react";
 
 /** Deelt het recap-plaatje via het iPhone-deelmenu (of opent het als dat niet kan). */
-export function RecapShare({ nightId, title }: { nightId: string; title: string }) {
+export function RecapShare({ nightId, title, small = false }: { nightId: string; title: string; small?: boolean }) {
   const [busy, setBusy] = useState(false);
 
   async function share() {
@@ -27,7 +27,7 @@ export function RecapShare({ nightId, title }: { nightId: string; title: string 
 
   return (
     <button type="button" onClick={share} disabled={busy} className="btn btn-green btn-sm w-full">
-      <Share size={16} strokeWidth={2.5} /> {busy ? "Plaatje maken…" : "Deel recap-plaatje"}
+      <Share size={16} strokeWidth={2.5} /> {busy ? "Plaatje maken…" : small ? "Delen" : "Deel recap-plaatje"}
     </button>
   );
 }
