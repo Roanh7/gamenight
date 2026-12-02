@@ -310,7 +310,8 @@ export default async function UitlegPage() {
               <p className="text-sm">bijv. 30 seconds, Pictionary</p>
               <ul className="mt-1.5">
                 <li>
-                  Bij de start verdeelt de host de spelers over de teams, zelf of met <b>Willekeurig</b>.
+                  Bij de start kiest de host hoeveel teams er zijn (2 tot 8) en verdeelt hij de spelers, zelf of met{" "}
+                  <b>Willekeurig</b> (dan worden de teams zo gelijk mogelijk).
                 </li>
                 <li>De host voert per ronde de score per team in; de rest kijkt live mee.</li>
                 <li>

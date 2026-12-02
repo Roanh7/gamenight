@@ -16,7 +16,19 @@ import { splitKey } from "@/lib/scoreSync";
 type Player = { id: string; username: string; avatar_color: string; avatar_url?: string | null; avatar_emoji?: string | null; avatar_pixel?: unknown; avatar_frame?: string | null; team: string | null };
 type Entry = { team: string; round: number; points: number | null; version?: number };
 
-const TEAM_COLORS = ["bg-red text-white", "bg-blue text-white", "bg-green text-white", "bg-yellow text-night", "bg-purple text-white", "bg-orange text-white"];
+const TEAM_COLORS = [
+  "bg-red text-white",
+  "bg-blue text-white",
+  "bg-green text-white",
+  "bg-yellow text-night",
+  "bg-purple text-white",
+  "bg-orange text-white",
+  "bg-pink text-white",
+  "bg-teal text-night",
+];
+/** Zoveel teams kan de host maximaal maken in één potje */
+const MAX_TEAMS = 8;
+const letterName = (i: number) => `Team ${String.fromCharCode(65 + i)}`;
 
 export function TeamScoreBoard({
   matchId,
@@ -39,22 +51,41 @@ export function TeamScoreBoard({
 }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
-  const names = teamNames.length >= 2 ? teamNames : ["Team A", "Team B"];
-  const colorOf = (t: string) => TEAM_COLORS[Math.max(0, names.indexOf(t)) % TEAM_COLORS.length];
-
   /* ---------- Stap 1: teams verdelen ---------- */
   const [assign, setAssign] = useState<Record<string, string>>(() =>
     Object.fromEntries(players.filter((p) => p.team).map((p) => [p.id, p.team as string])),
   );
+  // Teams van dit potje: de teams van de game, plus teams die de host er bij dit potje bij maakte
+  // (die staan al bij spelers of scores, dus ze blijven na herladen bestaan)
+  const [names, setNames] = useState<string[]>(() => {
+    const list = teamNames.length >= 2 ? [...teamNames] : [letterName(0), letterName(1)];
+    for (const t of [...players.map((p) => p.team), ...initialEntries.map((e) => e.team)]) if (t && !list.includes(t)) list.push(t);
+    return list;
+  });
+  const colorOf = (t: string) => TEAM_COLORS[Math.max(0, names.indexOf(t)) % TEAM_COLORS.length];
   const allAssigned = players.every((p) => assign[p.id]);
   const [editingTeams, setEditingTeams] = useState(!allAssigned);
   const [savingTeams, startSaveTeams] = useTransition();
   const usedTeams = names.filter((t) => Object.values(assign).includes(t));
 
+  function addTeam() {
+    if (names.length >= MAX_TEAMS) return;
+    let i = names.length;
+    while (names.includes(letterName(i))) i++;
+    setNames([...names, letterName(i)]);
+  }
+  function removeTeam() {
+    if (names.length <= 2) return;
+    const last = names[names.length - 1];
+    setNames(names.slice(0, -1));
+    // Spelers uit het weggehaalde team moeten opnieuw een team kiezen
+    setAssign(Object.fromEntries(Object.entries(assign).filter(([, t]) => t !== last)));
+  }
+
+  /** Willekeurig en eerlijk over alle teams verdelen (teams verschillen hooguit 1 speler) */
   function shuffle() {
     const order = [...players].sort(() => Math.random() - 0.5);
-    const n = Math.min(names.length, Math.max(2, Math.ceil(players.length / 2)));
-    setAssign(Object.fromEntries(order.map((p, i) => [p.id, names[i % Math.min(n, names.length)]])));
+    setAssign(Object.fromEntries(order.map((p, i) => [p.id, names[i % names.length]])));
   }
 
   function saveTeams() {
@@ -165,6 +196,30 @@ export function TeamScoreBoard({
               <Shuffle size={14} strokeWidth={3} /> Willekeurig
             </button>
           </div>
+          <div className="flex items-center gap-3 border-b-2 border-line px-4 py-3">
+            <span className="min-w-0 flex-1 text-sm font-black">Aantal teams</span>
+            <button
+              type="button"
+              onClick={removeTeam}
+              disabled={names.length <= 2}
+              className="btn btn-secondary h-10 w-10 shrink-0 px-0"
+              aria-label="Team minder"
+            >
+              <Minus size={18} strokeWidth={3} />
+            </button>
+            <span className="pixel w-6 text-center text-base" aria-live="polite">
+              {names.length}
+            </span>
+            <button
+              type="button"
+              onClick={addTeam}
+              disabled={names.length >= MAX_TEAMS}
+              className="btn btn-secondary h-10 w-10 shrink-0 px-0"
+              aria-label="Team erbij"
+            >
+              <Plus size={18} strokeWidth={3} />
+            </button>
+          </div>
           <ul className="divide-y-2 divide-soft">
             {players.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
@@ -201,7 +256,7 @@ export function TeamScoreBoard({
           {savingTeams ? "Opslaan…" : "▶ Teams vastleggen & spelen"}
         </button>
         {(!allAssigned || usedTeams.length < 2) && (
-          <p className="mt-2 text-center text-xs text-muted">Zet iedereen in een team (minimaal 2 teams).</p>
+          <p className="mt-2 text-center text-xs text-muted">Zet iedereen in een team (minimaal 2 teams met spelers).</p>
         )}
       </div>
     );

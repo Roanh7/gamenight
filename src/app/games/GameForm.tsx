@@ -164,8 +164,9 @@ export function GameForm({
               )}
             </div>
             <p className="mt-2 text-xs text-muted">
-              Bij de start van een potje verdeelt de host de spelers over deze teams. De score houd je per team bij;
-              iedereen in het winnende team krijgt de punten van de 1e plek.
+              Bij de start van een potje verdeelt de host de spelers over deze teams, en kan hij daar ook teams bijmaken
+              (tot 8). De score houd je per team bij; iedereen in het winnende team krijgt de punten van de 1e plek, het
+              tweede team die van de 2e plek, enzovoort.
             </p>
           </div>
         )}
