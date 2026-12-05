@@ -21,7 +21,7 @@ type Input = {
 
 export function computeAchievements({ userId, results, leaderboard, games, hostedNights, seasonTitles = 0, bounties = 0 }: Input) {
   const wins = results.filter((r) => r.is_winner).length;
-  const played = results.length;
+  const played = results.filter((r) => r.placement !== 0).length; // spelleider telt niet als gespeeld
   const distinctGames = new Set(results.map((r) => r.game_id)).size;
   const sharedFirst = results.filter((r) => r.placement === 1 && !r.is_winner).length;
 

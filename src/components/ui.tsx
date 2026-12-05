@@ -120,6 +120,13 @@ export function StatusChip({ status }: { status: string }) {
 }
 
 export function RankBadge({ rank }: { rank: number }) {
+  // Plek 0 = 🎙️ spelleider (leidde het spel, speelde niet mee)
+  if (rank === 0)
+    return (
+      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-line text-base" title="Spelleider">
+        🎙️
+      </span>
+    );
   const cls =
     rank === 1
       ? "bg-yellow"

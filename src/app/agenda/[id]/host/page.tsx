@@ -62,6 +62,8 @@ export default async function HostPage(props: PageProps<"/agenda/[id]/host">) {
   // Geen game vooraf aangevinkt (behalve via ?game=…), zodat je niet per ongeluk de verkeerde start
   const defaultGame = picked;
   const notTonight = games.list.filter((g) => !order.includes(g.id));
+  // Bij een afgesloten avond (potje achteraf) mag elke game: eerst die van de avond, dan de rest
+  const pickable = night.status === "finished" ? [...tonight, ...notTonight] : tonight;
   // Spelers van het laatst gestarte potje (voor "Zelfde als vorig potje")
   const lastMatch = [...matches].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
   const lastIds = lastMatch ? [...(data.teams.get(lastMatch.id)?.keys() ?? [])] : [];
@@ -122,11 +124,17 @@ export default async function HostPage(props: PageProps<"/agenda/[id]/host">) {
         </div>
       </section>
 
-      {/* Nieuw potje */}
-      {(night.status === "live" || night.status === "planned") && (
+      {/* Nieuw potje (ook achteraf, als de avond al is afgesloten) */}
+      {(night.status === "live" || night.status === "planned" || night.status === "finished") && (
         <>
           <div id="potje" className="scroll-mt-20" />
-          <SectionTitle>Nieuw potje starten</SectionTitle>
+          <SectionTitle>{night.status === "finished" ? "Potje achteraf toevoegen" : "Nieuw potje starten"}</SectionTitle>
+          {night.status === "finished" && (
+            <p className="-mt-1 mb-2.5 text-xs font-medium text-muted">
+              Vergeten iets in te voeren? Voeg het potje hier alsnog toe en vul de uitslag in. De recap en de ranglijst
+              worden daarna vanzelf bijgewerkt.
+            </p>
+          )}
           {games.list.length === 0 ? (
             <p className="card p-4 text-sm font-bold">
               Er zijn nog geen games.{" "}
@@ -140,9 +148,9 @@ export default async function HostPage(props: PageProps<"/agenda/[id]/host">) {
               <input type="hidden" name="night_id" value={id} />
               <fieldset>
                 <legend className="label">Welke game spelen we nu?</legend>
-                {tonight.length ? (
+                {pickable.length ? (
                   <div className="grid grid-cols-2 gap-2">
-                    {tonight.map((g) => (
+                    {pickable.map((g) => (
                       <label
                         key={g.id}
                         className="flex min-w-0 cursor-pointer items-center gap-2 rounded-xl border-2 border-line bg-paper px-2 py-2 has-[:checked]:bg-yellow has-[:checked]:text-night has-[:checked]:shadow-[0_3px_0_var(--color-line)]"
@@ -182,8 +190,25 @@ export default async function HostPage(props: PageProps<"/agenda/[id]/host">) {
               {confirmed.length < 2 && (
                 <p className="-mt-2 text-xs font-bold text-red">Bevestig eerst minimaal 2 deelnemers hieronder.</p>
               )}
-              <SubmitButton className="btn btn-primary w-full" pendingText="Starten…" disabled={!tonight.length}>
-                <Play size={18} strokeWidth={3} /> Start potje & tel scores
+              <label className="block">
+                <span className="label">🎙️ Spelleider (optioneel)</span>
+                <select name="leader" defaultValue="" className="input">
+                  <option value="">Geen spelleider</option>
+                  {confirmed.map((p) => {
+                    const pr = profiles.byId.get(p.user_id);
+                    return pr ? (
+                      <option key={p.user_id} value={p.user_id}>
+                        {pr.username}
+                      </option>
+                    ) : null;
+                  })}
+                </select>
+                <span className="mt-1 block text-xs font-medium text-muted">
+                  Leidt het spel maar speelt niet mee (bijv. bij Wolven) en krijgt standaard 4 punten.
+                </span>
+              </label>
+              <SubmitButton className="btn btn-primary w-full" pendingText="Starten…" disabled={!pickable.length}>
+                <Play size={18} strokeWidth={3} /> {night.status === "finished" ? "Potje toevoegen & uitslag invullen" : "Start potje & tel scores"}
               </SubmitButton>
             </form>
           )}

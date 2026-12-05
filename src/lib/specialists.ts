@@ -33,7 +33,7 @@ function compare(a: SpecialistRow, b: SpecialistRow) {
 /** Ranglijst voor één game: officieel (≥ minimum) en "nog niet gerankt". `rows` = resultaten van die game. */
 export function specialistBoard(rows: ResultRow[], min = SPECIALIST_MIN_PLAYED) {
   const by = new Map<string, ResultRow[]>();
-  for (const r of rows) by.set(r.user_id, [...(by.get(r.user_id) ?? []), r]);
+  for (const r of rows) if (r.placement !== 0) by.set(r.user_id, [...(by.get(r.user_id) ?? []), r]);
   const all: SpecialistRow[] = [...by.entries()].map(([user_id, rs]) => {
     const wins = rs.filter((r) => r.is_winner).length;
     const recent = [...rs].sort((a, b) => (a.finished_at < b.finished_at ? 1 : -1)).slice(0, 5);

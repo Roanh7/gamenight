@@ -70,10 +70,13 @@ export function standings(rows: ResultRow[]): Standing[] {
     const s =
       map.get(r.user_id) ??
       { user_id: r.user_id, played: 0, wins: 0, points: 0, games_played: 0, rank: 0, games: new Set<string>() };
-    s.played += 1;
     s.wins += r.is_winner ? 1 : 0;
     s.points += r.league_points;
-    s.games.add(r.game_id);
+    // 🎙️ Spelleider (plek 0): krijgt de punten, maar speelde niet mee
+    if (r.placement !== 0) {
+      s.played += 1;
+      s.games.add(r.game_id);
+    }
     map.set(r.user_id, s);
   }
   const list = [...map.values()].map(({ games, ...s }) => ({ ...s, games_played: games.size }));
@@ -126,7 +129,7 @@ export function headToHead(rows: ResultRow[], me: string, opponent: string): Hea
   for (const rs of byMatch.values()) {
     const a = rs.find((r) => r.user_id === me);
     const b = rs.find((r) => r.user_id === opponent);
-    if (!a || !b) continue;
+    if (!a || !b || a.placement === 0 || b.placement === 0) continue; // spelleider telt niet
     const g = h.perGame.get(a.game_id) ?? { wins: 0, losses: 0, draws: 0 };
     if (a.placement < b.placement) {
       h.wins++;
@@ -186,8 +189,8 @@ export function bountyHits(rows: ResultRow[]) {
     seasons.set(season, table);
     const leader = uniqueLeader(table);
     const lr = leader ? rs.find((r) => r.user_id === leader) : undefined;
-    if (lr) {
-      for (const r of rs) if (r.user_id !== leader && r.placement < lr.placement) hits.set(r.user_id, (hits.get(r.user_id) ?? 0) + 1);
+    if (lr && lr.placement !== 0) {
+      for (const r of rs) if (r.user_id !== leader && r.placement !== 0 && r.placement < lr.placement) hits.set(r.user_id, (hits.get(r.user_id) ?? 0) + 1);
     }
     for (const r of rs) {
       const s = table.get(r.user_id) ?? { points: 0, wins: 0 };

@@ -30,7 +30,9 @@ export function MatchResults({
 }) {
   const gameType = game?.game_type ?? (game?.is_team ? "roles" : "solo");
   const isTeamGame = gameType === "roles";
-  const sorted = [...results].sort((a, b) => a.placement - b.placement);
+  // Spelleider (plek 0) onderaan
+  const rankOf = (p: number) => (p === 0 ? Number.MAX_SAFE_INTEGER : p);
+  const sorted = [...results].sort((a, b) => rankOf(a.placement) - rankOf(b.placement));
   const underdogRows = sorted
     .filter((r) => (r.underdog_bonus ?? 0) > 0)
     .map((r) => ({
@@ -95,8 +97,12 @@ export function MatchResults({
                   <RankBadge rank={r.placement} />
                   <Avatar name={p?.username ?? "?"} color={p?.avatar_color} url={p?.avatar_url} emoji={p?.avatar_emoji} pixel={p?.avatar_pixel} frame={p?.avatar_frame} size="xs" crown={r.is_winner} />
                   <span className="min-w-0 flex-1 truncate font-bold">{p?.username ?? "Speler"}</span>
-                  {gameType !== "solo" && teams?.get(r.user_id) && <span className={`chip ${r.is_winner ? "bg-yellow" : "bg-soft"}`}>{teams.get(r.user_id)}</span>}
-                  {!isTeamGame && <span className="text-sm font-black">{formatScore(r.total)}</span>}
+                  {r.placement === 0 ? (
+                    <span className="chip bg-purple-soft">Spelleider</span>
+                  ) : (
+                    gameType !== "solo" && teams?.get(r.user_id) && <span className={`chip ${r.is_winner ? "bg-yellow" : "bg-soft"}`}>{teams.get(r.user_id)}</span>
+                  )}
+                  {!isTeamGame && r.placement !== 0 && <span className="text-sm font-black">{formatScore(r.total)}</span>}
                   <span className="min-w-12 shrink-0 whitespace-nowrap text-right text-xs font-black text-green">+{r.league_points} pt</span>
                 </li>
               );
@@ -126,10 +132,13 @@ export function MatchResults({
                 <RankBadge rank={r.placement} />
                 <Avatar name={p?.username ?? "?"} color={p?.avatar_color} url={p?.avatar_url} emoji={p?.avatar_emoji} pixel={p?.avatar_pixel} frame={p?.avatar_frame} size="xs" crown={r.is_winner} />
                 <span className="min-w-0 flex-1 truncate font-bold">{p?.username ?? "Speler"}</span>
-                {gameType !== "solo" && teams?.get(r.user_id) && (
-                  <span className={`chip ${r.is_winner ? "bg-yellow" : "bg-soft"}`}>{teams.get(r.user_id)}</span>
+                {r.placement === 0 ? (
+                  <span className="chip bg-purple-soft">Spelleider</span>
+                ) : (
+                  gameType !== "solo" &&
+                  teams?.get(r.user_id) && <span className={`chip ${r.is_winner ? "bg-yellow" : "bg-soft"}`}>{teams.get(r.user_id)}</span>
                 )}
-                {!isTeamGame && <span className="text-sm font-black">{formatScore(r.total)}</span>}
+                {!isTeamGame && r.placement !== 0 && <span className="text-sm font-black">{formatScore(r.total)}</span>}
                 <span className="min-w-12 shrink-0 whitespace-nowrap text-right text-xs font-black text-green">
                   +{r.league_points} pt
                   {(r.underdog_bonus ?? 0) > 0 && (

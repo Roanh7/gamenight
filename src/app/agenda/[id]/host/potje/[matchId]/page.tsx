@@ -9,7 +9,7 @@ import { HistoryWarning } from "@/components/HistoryWarning";
 import type { Game, Match, MatchResult, MatchUnderdog } from "@/lib/types";
 import { UnderdogActive } from "@/components/Underdog";
 import { UnderdogVictory } from "@/components/UnderdogVictory";
-import { deleteMatch, rematch, reopenMatch } from "../../../../actions";
+import { deleteMatch, rematch, reopenMatch, setMatchLeader } from "../../../../actions";
 import { GameIcon } from "@/components/GameIcon";
 import { MatchResults } from "@/components/MatchResults";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -29,13 +29,15 @@ export default async function MatchPage(props: PageProps<"/agenda/[id]/host/potj
   const me = await getMe();
   const supabase = await createClient();
 
-  const [{ data: night }, { data: matchData }, { data: mp }, { data: entries }, profiles, { data: udData }] = await Promise.all([
+  const [{ data: night }, { data: matchData }, { data: mp }, { data: entries }, profiles, { data: udData }, { data: leaderRows }, { data: partRows }] = await Promise.all([
     supabase.from("game_nights").select("id, title, host_id, cohost_id, is_practice").eq("id", id).maybeSingle(),
     supabase.from("matches").select("*").eq("id", matchId).maybeSingle(),
     supabase.from("match_players").select("user_id, team").eq("match_id", matchId),
     supabase.from("score_entries").select("user_id, round, points, version").eq("match_id", matchId),
     getProfiles(supabase),
     supabase.from("match_underdogs").select("*").eq("match_id", matchId),
+    supabase.from("match_leaders").select("user_id").eq("match_id", matchId),
+    supabase.from("participants").select("user_id, status").eq("night_id", id),
   ]);
   if (!night || !matchData || !me || matchData.night_id !== id) notFound();
   if (night.host_id !== me.user.id && night.cohost_id !== me.user.id) redirect(`/agenda/${id}`);
@@ -56,6 +58,22 @@ export default async function MatchPage(props: PageProps<"/agenda/[id]/host/potj
     });
   const teamOf = new Map(players.map((p) => [p.id, p.team]));
   const people = Object.fromEntries(profiles.list.map((p) => [p.id, p.username]));
+  // 🎙️ Spelleider: wie mag het zijn? Bevestigde deelnemers (en host/co-host) die niet zelf meespelen
+  const leaderId = (leaderRows ?? [])[0]?.user_id as string | undefined;
+  const leaderCandidates = [
+    ...new Set([
+      night.host_id,
+      ...(night.cohost_id ? [night.cohost_id] : []),
+      ...((partRows ?? []) as { user_id: string; status: string }[]).filter((x) => x.status === "confirmed").map((x) => x.user_id),
+    ]),
+  ]
+    .filter((u) => !players.some((p) => p.id === u))
+    .map((u) => profiles.byId.get(u))
+    .filter((p): p is NonNullable<typeof p> => !!p)
+    .sort((a, b) => a.username.localeCompare(b.username));
+  const leaderCard = (
+    <LeaderCard nightId={id} matchId={match.id} leader={leaderId ? profiles.byId.get(leaderId) : undefined} candidates={leaderCandidates} />
+  );
 
   let results: MatchResult[] = [];
   if (match.status === "finished") {
@@ -93,6 +111,7 @@ export default async function MatchPage(props: PageProps<"/agenda/[id]/host/potj
             </p>
           )}
           <UnderdogActive players={udActive} note="Vastgelegd bij de start van dit potje. De bonus gaat er pas bij als de uitslag is opgeslagen." />
+          {leaderCard}
           {gameType === "teams" ? (
             <TeamScoreBoard
               matchId={match.id}
@@ -194,6 +213,7 @@ export default async function MatchPage(props: PageProps<"/agenda/[id]/host/potj
             <UnderdogVictory names={udWinners.map((u) => u.name)} bonus={Math.max(...udWinners.map((u) => u.bonus))} fresh={!!sp.klaar} />
           )}
           <MatchResults match={match} game={game ?? undefined} results={results} profiles={profiles.byId} teams={teamOf} />
+          <div className="mt-3">{leaderCard}</div>
           <div className="mt-6 grid gap-2">
             <form action={rematch} className="card bg-night p-3 text-white">
               <input type="hidden" name="night_id" value={id} />
@@ -252,5 +272,56 @@ export default async function MatchPage(props: PageProps<"/agenda/[id]/host/potj
         </>
       )}
     </div>
+  );
+}
+
+/** 🎙️ Spelleider van dit potje: tonen en (host/co-host) kiezen of weghalen, ook achteraf */
+function LeaderCard({
+  nightId,
+  matchId,
+  leader,
+  candidates,
+}: {
+  nightId: string;
+  matchId: string;
+  leader?: { id: string; username: string; avatar_color: string; avatar_url: string | null; avatar_emoji: string | null; avatar_pixel?: unknown; avatar_frame?: string | null };
+  candidates: { id: string; username: string }[];
+}) {
+  return (
+    <details className="card people-fold mb-4 overflow-hidden" open={!!leader}>
+      <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3">
+        <span className="text-xl" aria-hidden>
+          🎙️
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-black">Spelleider</span>
+          <span className="block truncate text-xs font-bold text-muted">
+            {leader ? `${leader.username} · krijgt 4 punten, speelt niet mee` : "Geen. Leidde iemand het spel? Tik hier."}
+          </span>
+        </span>
+        {leader && <Avatar name={leader.username} color={leader.avatar_color} url={leader.avatar_url} emoji={leader.avatar_emoji} pixel={leader.avatar_pixel} frame={leader.avatar_frame} size="sm" />}
+        <span className="fold-chevron" aria-hidden>
+          ▾
+        </span>
+      </summary>
+      <form action={setMatchLeader} className="flex items-center gap-2 border-t-2 border-line p-3">
+        <input type="hidden" name="night_id" value={nightId} />
+        <input type="hidden" name="match_id" value={matchId} />
+        <select name="leader" defaultValue={leader?.id ?? ""} aria-label="Spelleider kiezen" className="input min-w-0 flex-1">
+          <option value="">Geen spelleider</option>
+          {leader && <option value={leader.id}>{leader.username}</option>}
+          {candidates
+            .filter((c) => c.id !== leader?.id)
+            .map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.username}
+              </option>
+            ))}
+        </select>
+        <SubmitButton className="btn btn-secondary shrink-0" pendingText="…">
+          Opslaan
+        </SubmitButton>
+      </form>
+    </details>
   );
 }

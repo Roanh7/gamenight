@@ -397,6 +397,15 @@ export default async function UitlegPage() {
             <b>Ranking</b>, de host ziet hem bij het starten van een potje, en in het <b>Recordboek</b> staan de{" "}
             <b>Underdog Legends</b>.
           </p>
+          <p id="spelleider" className="scroll-mt-20 pt-1">
+            <b>🎙️ Spelleider:</b> leidt iemand het spel zonder mee te spelen (bijv. de verteller bij Wolven), dan kiest
+            de host die persoon als <b>spelleider</b> bij het starten van het potje, of later op de pagina van het potje.
+            De spelleider krijgt standaard <b>4 competitiepunten</b>. Het telt niet als gespeeld potje en niet als zege.
+          </p>
+          <p id="achteraf" className="scroll-mt-20 pt-1">
+            <b>➕ Potje vergeten?</b> Ook als de avond al is afgesloten kan de host bij <b>Host-dashboard → Potje achteraf
+            toevoegen</b> nog een potje van elke game invoeren. Recap en ranking worden daarna vanzelf bijgewerkt.
+          </p>
           <p id="smash-cup" className="scroll-mt-20 pt-1">
             <b>🏆 Smash Bros Championship Cup:</b> onze wisselbeker. Plan je een avond met Smash Bros, dan vraagt de app{" "}
             <b>Welk type Smash Bros spelen we?</b> Kies <b>🏆 Championship Cup</b> en de Smash op die avond is een

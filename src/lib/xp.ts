@@ -96,6 +96,7 @@ export function computeXp(results: ResultRow[], attendance: Attendance[]) {
   for (const r of results) {
     add(r.user_id, XP_RULES.played);
     if (r.is_winner) add(r.user_id, XP_RULES.win);
+    else if (r.placement === 0) continue; // 🎙️ spelleider: alleen deelname-XP
     else if (r.placement <= 2) add(r.user_id, XP_RULES.second); // ook gedeelde 1e plek
     else if (r.placement === 3) add(r.user_id, XP_RULES.third);
   }

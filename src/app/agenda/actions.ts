@@ -385,7 +385,12 @@ export async function startMatch(formData: FormData) {
   const { supabase, user } = await requireUser();
   const id = str(formData, "night_id");
   const gameId = str(formData, "game_id");
-  const players = formData.getAll("players").map(String).filter(Boolean);
+  const leader = str(formData, "leader");
+  // Een spelleider speelt zelf niet mee
+  const players = formData
+    .getAll("players")
+    .map(String)
+    .filter((p) => p && p !== leader);
   const back = `/agenda/${id}/host`;
   if (!gameId) fail(back, "Kies een game.");
   if (players.length < 2) fail(back, "Kies minimaal 2 spelers.");
@@ -404,6 +409,7 @@ export async function startMatch(formData: FormData) {
     await supabase.from("matches").delete().eq("id", match.id);
     fail(back, "Spelers toevoegen lukte niet.");
   }
+  if (UUID.test(leader)) await supabase.rpc("set_match_leader", { p_match: match.id, p_user: leader });
 
   // Avond automatisch op 'live' zetten, en een game die nog niet bij de avond hoorde komt erbij
   const { data: wentLive } = await supabase
@@ -638,4 +644,18 @@ export async function confirmSmashCup(formData: FormData) {
   }
   revalidatePath("/", "layout");
   redirect(`/agenda/${id}/cup?auto=1`);
+}
+
+/** 🎙️ Spelleider van een potje zetten of weghalen (ook achteraf). Krijgt standaard 4 punten, speelt zelf niet mee. */
+export async function setMatchLeader(formData: FormData) {
+  const { supabase } = await requireUser();
+  const nightId = str(formData, "night_id");
+  const matchId = str(formData, "match_id");
+  const leader = str(formData, "leader");
+  const back = `/agenda/${nightId}/host/potje/${matchId}`;
+  if (!UUID.test(matchId)) fail(back, "Potje niet gevonden.");
+  const { error } = await supabase.rpc("set_match_leader", { p_match: matchId, p_user: UUID.test(leader) ? leader : null });
+  if (error) fail(back, error.message?.replace(/^.*?: /, "") || "Opslaan lukte niet.");
+  revalidatePath("/", "layout");
+  redirect(`${back}?ok=${encodeURIComponent(UUID.test(leader) ? "Spelleider opgeslagen 🎙️" : "Spelleider weggehaald")}`);
 }
