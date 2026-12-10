@@ -100,11 +100,40 @@ export function Avatar({ name, color, url, emoji, pixel, frame, size = "md", cro
           {inner}
         </span>
       )}
-      {crown && (
-        <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[13px]" aria-label="kampioen">
-          👑
-        </span>
-      )}
+      {crown && <PixelCrown />}
     </span>
+  );
+}
+
+/* 👑 Pixel-kroontje voor de nummer 1 (i.p.v. de emoji) */
+const CROWN = [
+  ".O....O....O.",
+  "OHO..OHO..OYO",
+  "OYO.OHYYO.OYO",
+  "OYYOYYYYYOYYO",
+  "OHYYYYYYYYYYO",
+  "OYRYYYBYYYRYO",
+  "OYYYYYYYYYYYO",
+  "OSSSSSSSSSSSO",
+  "OOOOOOOOOOOOO",
+];
+const CROWN_FILL: Record<string, string> = { O: "#3a2300", Y: "#ffc93c", H: "#fff3a6", S: "#e08a00", R: "#ff2d6f", B: "#2ee6ff" };
+const CROWN_RECTS = CROWN.flatMap((row, y) =>
+  [...row].flatMap((ch, x) => (CROWN_FILL[ch] ? [{ x, y, fill: CROWN_FILL[ch] }] : [])),
+);
+
+function PixelCrown() {
+  return (
+    <svg
+      className="av-crown"
+      viewBox="0 0 13 9"
+      shapeRendering="crispEdges"
+      role="img"
+      aria-label="kampioen"
+    >
+      {CROWN_RECTS.map((r) => (
+        <rect key={`${r.x}-${r.y}`} x={r.x} y={r.y} width="1" height="1" fill={r.fill} />
+      ))}
+    </svg>
   );
 }

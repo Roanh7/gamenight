@@ -1825,3 +1825,10 @@ body::after {
 }
 .dock-strip.bg-red .blink { color: var(--color-red); text-shadow: 0 0 8px var(--color-red); }
 .dock-strip.bg-night { border: 1px solid var(--surface-line); background: color-mix(in srgb, var(--surface-solid) 88%, transparent); }
+
+/* 👑 Pixel-kroontje op de avatar van de nummer 1 */
+.av-crown {
+  position: absolute; z-index: 2; top: -30%; left: 50%; width: 58%; height: auto; aspect-ratio: 13 / 9;
+  transform: translateX(-50%) rotate(-8deg); pointer-events: none; image-rendering: pixelated;
+  filter: drop-shadow(0 0 3px rgba(255, 201, 60, 0.65));
+}
